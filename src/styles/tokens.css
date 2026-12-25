@@ -9,6 +9,8 @@
 }
 
 :root {
+  color-scheme: light;
+
   /* Violet accent scale, from the BrainFrizz brand palette */
   --violet-50: #f3f0fe;
   --violet-100: #e7e1fd;
@@ -110,6 +112,8 @@
 
 /* Dark palette */
 [data-theme="dark"] {
+  color-scheme: dark;
+
   --color-bg: #121218;
   --color-surface: #1b1b24;
   --color-surface-muted: #24232f;

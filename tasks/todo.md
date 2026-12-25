@@ -53,7 +53,7 @@ checkpoints: after tasks 3, 8, 15, 16, 17, 18.
   - Verify: `pnpm test tests/registry.test.ts`, `tsc --noEmit`.
   - Files: `src/games/demo/Game.tsx`, `src/games/demo/demo.css`, `src/games/registry.ts`, `src/i18n/en.ts`, `src/i18n/id.ts`, `tests/registry.test.ts`
 
-- [ ] Task 10: Settings React layer and public API
+- [x] Task 10: Settings React layer and public API
   - Acceptance: singleton store from browser env (`localStorage`, `navigator.languages`, `matchMedia`); `SettingsProvider` applies `lang`, `data-theme`, `data-contrast`, `data-reduced-motion` to `<html>` and reacts to OS changes; `useSettings()` → `{ settings, effective, update, reset }`; Web Audio blip on sound OFF→ON; `useTranslation()`; `src/shell/public.ts` exports `getSettings`, `subscribeSettings`, `useSettings`, `useTranslation`; `main.tsx` mounts provider + styles.
   - Verify: `pnpm check` (tsc + existing tests) passes.
   - Files: `src/shell/settings/instance.ts`, `src/shell/settings/SettingsProvider.tsx`, `src/shell/settings/blip.ts`, `src/shell/useTranslation.ts`, `src/shell/public.ts`, `src/main.tsx`
