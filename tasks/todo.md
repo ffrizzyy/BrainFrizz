@@ -48,7 +48,7 @@ checkpoints: after tasks 3, 8, 15, 16, 17, 18.
   - Verify: `pnpm test tests/registry.test.ts`; then CP1: `pnpm check` green → commit + push.
   - Files: `src/shell/registry.ts`, `tests/registry.test.ts`
 
-- [ ] Task 9: Demo game ("Ayo Demo!") and real registry
+- [x] Task 9: Demo game ("Ayo Demo!") and real registry
   - Acceptance: `src/games/demo/Game.tsx` renders placeholder content only (no h1/chrome); `src/games/registry.ts` holds `[demo]` entry (id `demo`, category `logic`, title "Ayo Demo!" in EN+ID, localized description); registry test checks real entries: folder-name match, keys in both dicts, `load()` resolves a default-export component.
   - Verify: `pnpm test tests/registry.test.ts`, `tsc --noEmit`.
   - Files: `src/games/demo/Game.tsx`, `src/games/demo/demo.css`, `src/games/registry.ts`, `src/i18n/en.ts`, `src/i18n/id.ts`, `tests/registry.test.ts`

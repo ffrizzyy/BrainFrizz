@@ -1,4 +1,10 @@
+import { readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { t } from "../src/i18n";
+import { en as realEn } from "../src/i18n/en";
+import { id as realId } from "../src/i18n/id";
+import { games } from "../src/games/registry";
 import {
   GAME_CATEGORIES,
   validateRegistry,
@@ -142,5 +148,34 @@ describe("validateRegistry", () => {
       "x:empty-description-key",
       "x:empty-description-key",
     ]);
+  });
+});
+
+describe("real game registry", () => {
+  it("passes validation against both dictionaries", () => {
+    expect(validateRegistry(games, realEn, realId)).toEqual([]);
+  });
+
+  it("keeps one folder per game under src/games", () => {
+    const gamesDir = fileURLToPath(new URL("../src/games", import.meta.url));
+    const folders = readdirSync(gamesDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    expect(games.map((game) => game.id).sort()).toEqual(folders);
+  });
+
+  it("registers demo as a logic game titled Ayo Demo! in both languages", () => {
+    const demo = games.find((game) => game.id === "demo");
+    expect(demo?.category).toBe("logic");
+    expect(t("en", "game.demo.title")).toBe("Ayo Demo!");
+    expect(t("id", "game.demo.title")).toBe("Ayo Demo!");
+  });
+
+  it("lazy-loads a default-exported component for every game", async () => {
+    for (const game of games) {
+      const mod = await game.load();
+      expect(typeof mod.default, game.id).toBe("function");
+    }
   });
 });
