@@ -38,12 +38,12 @@ checkpoints: after tasks 3, 8, 15, 16, 17, 18.
   - Verify: `pnpm test tests/settings.test.ts`.
   - Files: `src/shell/settings/store.ts`, `tests/settings.test.ts`
 
-- [ ] Task 7: Hash router (TDD)
+- [x] Task 7: Hash router (TDD)
   - Acceptance: `parseHash` maps `''`/`#`/`#/` → home, `#/game/:id` (kebab id) → game, `#/settings`, `#/about`; unknown paths, malformed hashes, bad ids → home.
   - Verify: `pnpm test tests/router.test.ts`.
   - Files: `src/shell/router.ts`, `tests/router.test.ts`
 
-- [ ] Task 8: Registry core (TDD)
+- [x] Task 8: Registry core (TDD)
   - Acceptance: `GameEntry` interface with `descriptionKey`; category union; `validateRegistry(entries, en, id)` flags duplicate ids, non-kebab ids, bad categories, missing/empty title/description keys.
   - Verify: `pnpm test tests/registry.test.ts`; then CP1: `pnpm check` green → commit + push.
   - Files: `src/shell/registry.ts`, `tests/registry.test.ts`
