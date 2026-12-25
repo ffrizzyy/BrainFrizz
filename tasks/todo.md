@@ -33,7 +33,7 @@ checkpoints: after tasks 3, 8, 15, 16, 17, 18.
   - Verify: `pnpm i18n:check`, `pnpm test tests/i18n.test.ts`, `tsc --noEmit`.
   - Files: `src/i18n/en.ts`, `src/i18n/id.ts`, `src/i18n/index.ts`, `tests/i18n.test.ts`, `package.json`
 
-- [ ] Task 6: Settings store (TDD)
+- [x] Task 6: Settings store (TDD)
   - Acceptance: pure store with injected storage + env covering: language detection order (`['id-ID','en']`→id, `['en-GB','id']`→en, fallback en), first-visit defaults, round-trip persistence, invalid per-field values → default, corrupt JSON → defaults, throwing storage → in-memory fallback, quota on write → keeps working, `effectiveReducedMotion = stored || OS`, reset restores derived defaults.
   - Verify: `pnpm test tests/settings.test.ts`.
   - Files: `src/shell/settings/store.ts`, `tests/settings.test.ts`
