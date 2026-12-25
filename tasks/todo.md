@@ -83,7 +83,7 @@ checkpoints: after tasks 3, 8, 15, 16, 17, 18.
   - Verify: `pnpm check` + CP2 browser pass (all routes, focus/title, keyboard, 360 px, settings persistence, theme/contrast/reduced-motion/lang attributes, reset dialog, blip); then commit + push.
   - Files: `src/shell/App.tsx`, `src/shell/Header.tsx`, `src/shell/shell.css`, `src/i18n/en.ts`, `src/i18n/id.ts`, `src/main.tsx`
 
-- [ ] Task 16: PWA — manifest, favicons, service worker
+- [x] Task 16: PWA — manifest, favicons, service worker
   - Acceptance: `public/manifest.webmanifest` (BrainFrizz, standalone, relative start/scope, black 192/512 icons, `#7660E4`/`#FAFAFC`, English description); favicon/apple-touch links in `index.html`; Vite plugin emits `dist/sw.js` with precache list = index.html + shell chunks/css/assets + public icons/manifest (no demo chunk); SW cache-first shell + runtime-cached games + offline navigation fallback, old caches cleaned, no `skipWaiting`; registration prod-only; `theme-color` meta present.
   - Verify: CP3 — `pnpm build`, inspect `dist/sw.js`, `pnpm preview`: SW active, offline reload works, demo cached after open, unopened game offline shows retry; then commit + push.
   - Files: `public/manifest.webmanifest`, `index.html`, `scripts/vite-plugin-sw.ts`, `scripts/sw-template.js`, `vite.config.ts`, `src/main.tsx`

@@ -38,7 +38,6 @@ function BackLink() {
 export function GameScreen({ entry }: { entry: GameEntry }) {
   const { t } = useTranslation();
   const [state, setState] = useState<LoadState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
   const load = entry.load;
   const title = t(entry.titleKey as TranslationKey);
 
@@ -59,7 +58,7 @@ export function GameScreen({ entry }: { entry: GameEntry }) {
     return () => {
       cancelled = true;
     };
-  }, [load, attempt]);
+  }, [load]);
 
   return (
     <section className="game-screen" aria-labelledby="game-screen-title">
@@ -83,7 +82,12 @@ export function GameScreen({ entry }: { entry: GameEntry }) {
             <button
               type="button"
               className="btn btn--primary"
-              onClick={() => setAttempt((value) => value + 1)}
+              onClick={() => {
+                // Browsers memoize a failed dynamic import for the document's
+                // lifetime, so re-calling load() cannot refetch; reloading the
+                // same hash URL re-runs it.
+                window.location.reload();
+              }}
             >
               {t("shell.retry")}
             </button>

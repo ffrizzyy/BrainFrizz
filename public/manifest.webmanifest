@@ -1,0 +1,24 @@
+{
+  "name": "BrainFrizz",
+  "short_name": "BrainFrizz",
+  "description": "A collection of logic puzzles, card games and other brain games that run in your browser and work offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAFAFC",
+  "theme_color": "#7660E4",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
