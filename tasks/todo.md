@@ -88,12 +88,12 @@ checkpoints: after tasks 3, 8, 15, 16, 17, 18.
   - Verify: CP3 — `pnpm build`, inspect `dist/sw.js`, `pnpm preview`: SW active, offline reload works, demo cached after open, unopened game offline shows retry; then commit + push.
   - Files: `public/manifest.webmanifest`, `index.html`, `scripts/vite-plugin-sw.ts`, `scripts/sw-template.js`, `vite.config.ts`, `src/main.tsx`
 
-- [ ] Task 17: QA pass against spec
+- [x] Task 17: QA pass against spec
   - Acceptance: `pnpm check` green; initial JS gz (entry + static imports, excl. game chunks) ≤ 100 kB from build output; keyboard-only pass; 360 px no horizontal scroll; AA contrast spot-check for light/dark/high-contrast token pairs; offline flows; reduced-motion fade disabled; no hard-coded UI strings; defects fixed.
   - Verify: CP2 + CP3 checklists run end-to-end; report results; commit + push any fixes.
   - Files: any defect fixes in touched files
 
-- [ ] Task 18: Final wrap-up
+- [x] Task 18: Final wrap-up
   - Acceptance: `pnpm check` green; `git status` clean; local `main` equals `origin/main`; report repo URL and checkpoint results.
   - Verify: `git status`, `git log origin/main..HEAD` empty, `gh repo view BrainFrizz --json url`.
   - Files: none expected
