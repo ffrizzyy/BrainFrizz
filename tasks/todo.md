@@ -18,12 +18,12 @@ checkpoints: after tasks 3, 8, 15, 16, 17, 18.
   - Verify: `pnpm install && pnpm build`.
   - Files: `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `.gitignore`, `src/vite-env.d.ts`, `src/main.tsx`
 
-- [ ] Task 3: Git repo bootstrap and first push
+- [x] Task 3: Git repo bootstrap and first push
   - Acceptance: `git init -b main`; `gh auth status` ok and `BrainFrizz` name free; visibility (public/private) asked via tappable question; GitHub repo `BrainFrizz` created, `origin` set; spec, tasks, assets and scaffold committed and pushed. If `gh` is blocked or the name is taken, commit locally and stop + report.
   - Verify: `git status` clean, `git log --oneline`, `gh repo view BrainFrizz`.
   - Files: git metadata (no source changes)
 
-- [ ] Task 4: Design tokens and base CSS
+- [x] Task 4: Design tokens and base CSS
   - Acceptance: light `#FAFAFC` / dark `#121218` palettes; boosted high-contrast variant keeping violet; violet accent scale; `@font-face` Outfit variable 400–800; focus-visible ring; skip link; `screen-fade` animation (~150 ms) with reduced-motion kill switch keyed on `[data-reduced-motion="true"]` + media query; sr-only utility; tap-target defaults.
   - Verify: `pnpm build` passes; attribute-driven theme switch spot-checked in CP2.
   - Files: `src/styles/tokens.css`, `src/styles/base.css`
