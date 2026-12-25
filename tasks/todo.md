@@ -1,0 +1,99 @@
+# Tasks: platform-shell (BrainFrizz) — V1
+
+Spec: `spec/SPEC-platform-shell.md` · Plan: `tasks/plan.md`
+Order is dependency-ordered. Tasks 4–8 may run in any order once task 2 is done.
+
+**Commit & push cadence:** after any task (or mid-task milestone) that lands a major
+change, once `pnpm check` passes — stage only the relevant files, commit with a clear
+message, push. A single task may produce several commits and pushes. Minimum
+checkpoints: after tasks 3, 8, 15, 16, 17, 18.
+
+- [x] Task 1: Extract brand assets and font
+  - Acceptance: all 7 logo-pack folders under `src/assets/brand/`; zip deleted; black app icons (`icon-192.png`, `icon-512.png`), apple-touch-icon, favicon set in `public/`; Outfit variable woff2 + OFL.txt in `src/assets/fonts/` (valid woff2, or fallback flagged).
+  - Verify: file listing + size/header check; zip absent from project root.
+  - Files: `src/assets/brand/**`, `src/assets/fonts/**`, `public/**`, `BrainFrizz-logo-pack.zip` (removed)
+
+- [x] Task 2: Scaffold pnpm + React 19 + Vite 7 + TS strict + Vitest 3
+  - Acceptance: `pnpm install` succeeds; scripts `dev`, `build`, `preview`, `test`, `i18n:check`, `check` defined; strict tsconfig; `vite.config.ts` has react plugin, `base: './'`, `__APP_VERSION__` define, node test env; placeholder app builds; `.gitignore` excludes `node_modules`, `dist`.
+  - Verify: `pnpm install && pnpm build`.
+  - Files: `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `.gitignore`, `src/vite-env.d.ts`, `src/main.tsx`
+
+- [ ] Task 3: Git repo bootstrap and first push
+  - Acceptance: `git init -b main`; `gh auth status` ok and `BrainFrizz` name free; visibility (public/private) asked via tappable question; GitHub repo `BrainFrizz` created, `origin` set; spec, tasks, assets and scaffold committed and pushed. If `gh` is blocked or the name is taken, commit locally and stop + report.
+  - Verify: `git status` clean, `git log --oneline`, `gh repo view BrainFrizz`.
+  - Files: git metadata (no source changes)
+
+- [ ] Task 4: Design tokens and base CSS
+  - Acceptance: light `#FAFAFC` / dark `#121218` palettes; boosted high-contrast variant keeping violet; violet accent scale; `@font-face` Outfit variable 400–800; focus-visible ring; skip link; `screen-fade` animation (~150 ms) with reduced-motion kill switch keyed on `[data-reduced-motion="true"]` + media query; sr-only utility; tap-target defaults.
+  - Verify: `pnpm build` passes; attribute-driven theme switch spot-checked in CP2.
+  - Files: `src/styles/tokens.css`, `src/styles/base.css`
+
+- [x] Task 5: i18n core (TDD)
+  - Acceptance: `en.ts` source of truth (`as const`), `id.ts` typed `Record<Key, string>`, `t(lang, key, params)` with `{name}` interpolation; `tests/i18n.test.ts` checks parity, no empty values, interpolation; `pnpm i18n:check` runs the parity test via Vitest; removing a key from `id.ts` fails typecheck.
+  - Verify: `pnpm i18n:check`, `pnpm test tests/i18n.test.ts`, `tsc --noEmit`.
+  - Files: `src/i18n/en.ts`, `src/i18n/id.ts`, `src/i18n/index.ts`, `tests/i18n.test.ts`, `package.json`
+
+- [ ] Task 6: Settings store (TDD)
+  - Acceptance: pure store with injected storage + env covering: language detection order (`['id-ID','en']`→id, `['en-GB','id']`→en, fallback en), first-visit defaults, round-trip persistence, invalid per-field values → default, corrupt JSON → defaults, throwing storage → in-memory fallback, quota on write → keeps working, `effectiveReducedMotion = stored || OS`, reset restores derived defaults.
+  - Verify: `pnpm test tests/settings.test.ts`.
+  - Files: `src/shell/settings/store.ts`, `tests/settings.test.ts`
+
+- [ ] Task 7: Hash router (TDD)
+  - Acceptance: `parseHash` maps `''`/`#`/`#/` → home, `#/game/:id` (kebab id) → game, `#/settings`, `#/about`; unknown paths, malformed hashes, bad ids → home.
+  - Verify: `pnpm test tests/router.test.ts`.
+  - Files: `src/shell/router.ts`, `tests/router.test.ts`
+
+- [ ] Task 8: Registry core (TDD)
+  - Acceptance: `GameEntry` interface with `descriptionKey`; category union; `validateRegistry(entries, en, id)` flags duplicate ids, non-kebab ids, bad categories, missing/empty title/description keys.
+  - Verify: `pnpm test tests/registry.test.ts`; then CP1: `pnpm check` green → commit + push.
+  - Files: `src/shell/registry.ts`, `tests/registry.test.ts`
+
+- [ ] Task 9: Demo game ("Ayo Demo!") and real registry
+  - Acceptance: `src/games/demo/Game.tsx` renders placeholder content only (no h1/chrome); `src/games/registry.ts` holds `[demo]` entry (id `demo`, category `logic`, title "Ayo Demo!" in EN+ID, localized description); registry test checks real entries: folder-name match, keys in both dicts, `load()` resolves a default-export component.
+  - Verify: `pnpm test tests/registry.test.ts`, `tsc --noEmit`.
+  - Files: `src/games/demo/Game.tsx`, `src/games/demo/demo.css`, `src/games/registry.ts`, `src/i18n/en.ts`, `src/i18n/id.ts`, `tests/registry.test.ts`
+
+- [ ] Task 10: Settings React layer and public API
+  - Acceptance: singleton store from browser env (`localStorage`, `navigator.languages`, `matchMedia`); `SettingsProvider` applies `lang`, `data-theme`, `data-contrast`, `data-reduced-motion` to `<html>` and reacts to OS changes; `useSettings()` → `{ settings, effective, update, reset }`; Web Audio blip on sound OFF→ON; `useTranslation()`; `src/shell/public.ts` exports `getSettings`, `subscribeSettings`, `useSettings`, `useTranslation`; `main.tsx` mounts provider + styles.
+  - Verify: `pnpm check` (tsc + existing tests) passes.
+  - Files: `src/shell/settings/instance.ts`, `src/shell/settings/SettingsProvider.tsx`, `src/shell/settings/blip.ts`, `src/shell/useTranslation.ts`, `src/shell/public.ts`, `src/main.tsx`
+
+- [ ] Task 11: Home screen
+  - Acceptance: h1 "BrainFrizz" + one-line localized tagline; chips All + 5 categories always shown, single-select, labelled group, selection not by color alone; cards = monogram tile + title + category label + description, whole card links to `#/game/:id`, registry order; empty category shows localized message; filter state resets on unmount; responsive at 360 px.
+  - Verify: `tsc --noEmit`; browser check in CP2.
+  - Files: `src/shell/HomeScreen.tsx`, `src/shell/CategoryChips.tsx`, `src/shell/GameCard.tsx`, `src/shell/home.css`, `src/i18n/en.ts`, `src/i18n/id.ts`
+
+- [ ] Task 12: Game screen
+  - Acceptance: Back link + shell-owned h1 (localized game title); loading state = spinner + localized "Loading…" in `role="status"`; failure = localized error panel with manual Retry (re-runs `load`) + Back link; loaded component rendered in place; retry success shows game without route change; lazy `entry.load()` with cancellation on unmount.
+  - Verify: `tsc --noEmit`; browser check in CP2 (incl. simulated chunk failure).
+  - Files: `src/shell/GameScreen.tsx`, `src/shell/game-screen.css`, `src/ui/Spinner.tsx`, `src/i18n/en.ts`, `src/i18n/id.ts`
+
+- [ ] Task 13: Settings screen
+  - Acceptance: Language radios (native labels "English", "Bahasa Indonesia"), Theme radios (system/light/dark), toggles for high contrast / reduced motion / sound; OS-reduced-motion shows toggle checked+disabled with helper line; toggling sound ON plays blip; Reset to defaults button opens confirm `<dialog>` (cancel does nothing, confirm clears key + restores derived defaults); native controls with visible labels.
+  - Verify: `tsc --noEmit`; browser check in CP2.
+  - Files: `src/shell/SettingsScreen.tsx`, `src/shell/settings.css`, `src/ui/ConfirmDialog.tsx`, `src/i18n/en.ts`, `src/i18n/id.ts`
+
+- [ ] Task 14: About screen
+  - Acceptance: localized description, local-first/privacy line, version from `__APP_VERSION__`, credits for logo and Outfit font; one h1.
+  - Verify: `tsc --noEmit`; version matches `package.json` in CP2.
+  - Files: `src/shell/AboutScreen.tsx`, `src/shell/about.css`, `src/i18n/en.ts`, `src/i18n/id.ts`
+
+- [ ] Task 15: App frame, Header and routing effects
+  - Acceptance: skip link, Header (theme-aware horizontal lockup linking Home, Settings + About links with `aria-current`), `main` with keyed fade wrapper; route switch renders Home/Game/Settings/About; unknown route or unknown game id replaces hash with `#/`; on route change scroll top + focus h1 + localized `document.title`; game route keeps header + Back link.
+  - Verify: `pnpm check` + CP2 browser pass (all routes, focus/title, keyboard, 360 px, settings persistence, theme/contrast/reduced-motion/lang attributes, reset dialog, blip); then commit + push.
+  - Files: `src/shell/App.tsx`, `src/shell/Header.tsx`, `src/shell/shell.css`, `src/i18n/en.ts`, `src/i18n/id.ts`, `src/main.tsx`
+
+- [ ] Task 16: PWA — manifest, favicons, service worker
+  - Acceptance: `public/manifest.webmanifest` (BrainFrizz, standalone, relative start/scope, black 192/512 icons, `#7660E4`/`#FAFAFC`, English description); favicon/apple-touch links in `index.html`; Vite plugin emits `dist/sw.js` with precache list = index.html + shell chunks/css/assets + public icons/manifest (no demo chunk); SW cache-first shell + runtime-cached games + offline navigation fallback, old caches cleaned, no `skipWaiting`; registration prod-only; `theme-color` meta present.
+  - Verify: CP3 — `pnpm build`, inspect `dist/sw.js`, `pnpm preview`: SW active, offline reload works, demo cached after open, unopened game offline shows retry; then commit + push.
+  - Files: `public/manifest.webmanifest`, `index.html`, `scripts/vite-plugin-sw.ts`, `scripts/sw-template.js`, `vite.config.ts`, `src/main.tsx`
+
+- [ ] Task 17: QA pass against spec
+  - Acceptance: `pnpm check` green; initial JS gz (entry + static imports, excl. game chunks) ≤ 100 kB from build output; keyboard-only pass; 360 px no horizontal scroll; AA contrast spot-check for light/dark/high-contrast token pairs; offline flows; reduced-motion fade disabled; no hard-coded UI strings; defects fixed.
+  - Verify: CP2 + CP3 checklists run end-to-end; report results; commit + push any fixes.
+  - Files: any defect fixes in touched files
+
+- [ ] Task 18: Final wrap-up
+  - Acceptance: `pnpm check` green; `git status` clean; local `main` equals `origin/main`; report repo URL and checkpoint results.
+  - Verify: `git status`, `git log origin/main..HEAD` empty, `gh repo view BrainFrizz --json url`.
+  - Files: none expected
