@@ -58,27 +58,27 @@ checkpoints: after tasks 3, 8, 15, 16, 17, 18.
   - Verify: `pnpm check` (tsc + existing tests) passes.
   - Files: `src/shell/settings/instance.ts`, `src/shell/settings/SettingsProvider.tsx`, `src/shell/settings/blip.ts`, `src/shell/useTranslation.ts`, `src/shell/public.ts`, `src/main.tsx`
 
-- [ ] Task 11: Home screen
+- [x] Task 11: Home screen
   - Acceptance: h1 "BrainFrizz" + one-line localized tagline; chips All + 5 categories always shown, single-select, labelled group, selection not by color alone; cards = monogram tile + title + category label + description, whole card links to `#/game/:id`, registry order; empty category shows localized message; filter state resets on unmount; responsive at 360 px.
   - Verify: `tsc --noEmit`; browser check in CP2.
   - Files: `src/shell/HomeScreen.tsx`, `src/shell/CategoryChips.tsx`, `src/shell/GameCard.tsx`, `src/shell/home.css`, `src/i18n/en.ts`, `src/i18n/id.ts`
 
-- [ ] Task 12: Game screen
+- [x] Task 12: Game screen
   - Acceptance: Back link + shell-owned h1 (localized game title); loading state = spinner + localized "Loading…" in `role="status"`; failure = localized error panel with manual Retry (re-runs `load`) + Back link; loaded component rendered in place; retry success shows game without route change; lazy `entry.load()` with cancellation on unmount.
   - Verify: `tsc --noEmit`; browser check in CP2 (incl. simulated chunk failure).
   - Files: `src/shell/GameScreen.tsx`, `src/shell/game-screen.css`, `src/ui/Spinner.tsx`, `src/i18n/en.ts`, `src/i18n/id.ts`
 
-- [ ] Task 13: Settings screen
+- [x] Task 13: Settings screen
   - Acceptance: Language radios (native labels "English", "Bahasa Indonesia"), Theme radios (system/light/dark), toggles for high contrast / reduced motion / sound; OS-reduced-motion shows toggle checked+disabled with helper line; toggling sound ON plays blip; Reset to defaults button opens confirm `<dialog>` (cancel does nothing, confirm clears key + restores derived defaults); native controls with visible labels.
   - Verify: `tsc --noEmit`; browser check in CP2.
   - Files: `src/shell/SettingsScreen.tsx`, `src/shell/settings.css`, `src/ui/ConfirmDialog.tsx`, `src/i18n/en.ts`, `src/i18n/id.ts`
 
-- [ ] Task 14: About screen
+- [x] Task 14: About screen
   - Acceptance: localized description, local-first/privacy line, version from `__APP_VERSION__`, credits for logo and Outfit font; one h1.
   - Verify: `tsc --noEmit`; version matches `package.json` in CP2.
   - Files: `src/shell/AboutScreen.tsx`, `src/shell/about.css`, `src/i18n/en.ts`, `src/i18n/id.ts`
 
-- [ ] Task 15: App frame, Header and routing effects
+- [x] Task 15: App frame, Header and routing effects
   - Acceptance: skip link, Header (theme-aware horizontal lockup linking Home, Settings + About links with `aria-current`), `main` with keyed fade wrapper; route switch renders Home/Game/Settings/About; unknown route or unknown game id replaces hash with `#/`; on route change scroll top + focus h1 + localized `document.title`; game route keeps header + Back link.
   - Verify: `pnpm check` + CP2 browser pass (all routes, focus/title, keyboard, 360 px, settings persistence, theme/contrast/reduced-motion/lang attributes, reset dialog, blip); then commit + push.
   - Files: `src/shell/App.tsx`, `src/shell/Header.tsx`, `src/shell/shell.css`, `src/i18n/en.ts`, `src/i18n/id.ts`, `src/main.tsx`

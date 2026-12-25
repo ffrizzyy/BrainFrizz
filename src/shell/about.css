@@ -1,0 +1,42 @@
+.about {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 42rem;
+}
+
+.about__lead {
+  font-size: var(--text-lg);
+}
+
+.about__privacy {
+  color: var(--color-text-muted);
+}
+
+.about__version {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.about__credits {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.about__credits-title {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.about__credits-list {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  list-style: disc;
+}
