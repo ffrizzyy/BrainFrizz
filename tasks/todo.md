@@ -119,7 +119,7 @@ checkpoints: V1 after tasks 3, 8, 15, 16, 17, 18; V2 after tasks 24, 25, 26, 27,
   - Verify: `pnpm test tests/game-kit.test.ts && tsc --noEmit`.
   - Files: `src/kit/storage.ts`, `src/kit/stats.ts`, `src/ui/useElapsedMs.ts`, `tests/game-kit.test.ts`
 
-- [ ] Task 22: tic-tac-toe rules and computer player engine (TDD)
+- [x] Task 22: tic-tac-toe rules and computer player engine (TDD)
   - Acceptance: `src/games/tic-tac-toe/engine/tic-tac-toe.ts` pure TS: immutable `applyMove` (RangeError on illegal), `winnerOf` (all 8 lines), `isFull`, `legalMoves`, `chooseComputerMove` (easy uniform random, medium win/block/random, hard minimax perfect with rng tie-break, throws on full board); `tests/tic-tac-toe-engine.test.ts`: lines, draws, seeded determinism, easy/medium behavior, exhaustive “hard as O never loses”, hard takes wins/blocks, hard-vs-hard draw.
   - Verify: `pnpm test tests/tic-tac-toe-engine.test.ts`.
   - Files: `src/games/tic-tac-toe/engine/tic-tac-toe.ts`, `tests/tic-tac-toe-engine.test.ts`
