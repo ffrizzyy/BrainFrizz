@@ -104,17 +104,17 @@ checkpoints: V1 after tasks 3, 8, 15, 16, 17, 18; V2 after tasks 24, 25, 26, 27,
 
 ## V2 — game-kit + tic-tac-toe
 
-- [ ] Task 19: game-kit — seeded PRNG and daily seed (TDD)
+- [x] Task 19: game-kit — seeded PRNG and daily seed (TDD)
   - Acceptance: `src/kit/rng.ts` (`createRng(seed: number | string)`, mulberry32, FNV-1a string seeds, `next()` in [0,1), `int`/`pick` with RangeError checks); `src/kit/daily.ts` (`dayKey` local `YYYY-MM-DD`, `dailySeed`, `dailyRng`); `tests/game-kit.test.ts` covers determinism, sequence variety, ranges and same-day/next-day seeds.
   - Verify: `pnpm test tests/game-kit.test.ts`.
   - Files: `src/kit/rng.ts`, `src/kit/daily.ts`, `tests/game-kit.test.ts`
 
-- [ ] Task 20: game-kit — undo/redo history and elapsed timer (TDD)
+- [x] Task 20: game-kit — undo/redo history and elapsed timer (TDD)
   - Acceptance: `src/kit/history.ts` (`createHistory`, `createHistoryFrom`, `push` clears redo, `undo`/`redo` return null at bounds, `snapshot()` copies entries, range errors on empty/out-of-range restore); `src/kit/timer.ts` (`createTimer` with injected `now`, `start`/`pause`/`reset`/`elapsedMs`/`isRunning`, restore via `elapsedMs`/`running`, negative elapsed throws); tests added.
   - Verify: `pnpm test tests/game-kit.test.ts`.
   - Files: `src/kit/history.ts`, `src/kit/timer.ts`, `tests/game-kit.test.ts`
 
-- [ ] Task 21: game-kit — versioned storage, stats, timer display hook
+- [x] Task 21: game-kit — versioned storage, stats, timer display hook
   - Acceptance: `src/kit/storage.ts` (`StorageLike`, `browserStorage()` as the only localStorage access in guarded try/catch, `createStoredValue` with JSON round-trip, parse rejection, corrupt/missing/throwing → null, save/clear swallow errors, `storage: null` no-ops); `src/kit/stats.ts` (`Outcome`, `OutcomeRecord`, `emptyOutcomeRecord`, immutable `recordOutcome`, `parseOutcomeRecord`); `src/ui/useElapsedMs.ts` hook; tests for storage + stats; timer hook typechecks.
   - Verify: `pnpm test tests/game-kit.test.ts && tsc --noEmit`.
   - Files: `src/kit/storage.ts`, `src/kit/stats.ts`, `src/ui/useElapsedMs.ts`, `tests/game-kit.test.ts`
