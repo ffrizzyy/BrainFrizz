@@ -1,12 +1,16 @@
-# Tasks: platform-shell (BrainFrizz) — V1
+# Tasks: BrainFrizz
 
-Spec: `spec/SPEC-platform-shell.md` · Plan: `tasks/plan.md`
+- **V1 — platform-shell** (shipped): `spec/SPEC-platform-shell.md` · Tasks 1–18
+- **V2 — game-kit + tic-tac-toe**: `spec/SPEC-game-kit.md`, `spec/SPEC-tic-tac-toe.md` · Tasks 19–28
+
+Plan: `tasks/plan.md`
+
 Order is dependency-ordered. Tasks 4–8 may run in any order once task 2 is done.
 
 **Commit & push cadence:** after any task (or mid-task milestone) that lands a major
 change, once `pnpm check` passes — stage only the relevant files, commit with a clear
 message, push. A single task may produce several commits and pushes. Minimum
-checkpoints: after tasks 3, 8, 15, 16, 17, 18.
+checkpoints: V1 after tasks 3, 8, 15, 16, 17, 18; V2 after tasks 24, 25, 26, 27, 28.
 
 - [x] Task 1: Extract brand assets and font
   - Acceptance: all 7 logo-pack folders under `src/assets/brand/`; zip deleted; black app icons (`icon-192.png`, `icon-512.png`), apple-touch-icon, favicon set in `public/`; Outfit variable woff2 + OFL.txt in `src/assets/fonts/` (valid woff2, or fallback flagged).
@@ -97,3 +101,55 @@ checkpoints: after tasks 3, 8, 15, 16, 17, 18.
   - Acceptance: `pnpm check` green; `git status` clean; local `main` equals `origin/main`; report repo URL and checkpoint results.
   - Verify: `git status`, `git log origin/main..HEAD` empty, `gh repo view BrainFrizz --json url`.
   - Files: none expected
+
+## V2 — game-kit + tic-tac-toe
+
+- [ ] Task 19: game-kit — seeded PRNG and daily seed (TDD)
+  - Acceptance: `src/kit/rng.ts` (`createRng(seed: number | string)`, mulberry32, FNV-1a string seeds, `next()` in [0,1), `int`/`pick` with RangeError checks); `src/kit/daily.ts` (`dayKey` local `YYYY-MM-DD`, `dailySeed`, `dailyRng`); `tests/game-kit.test.ts` covers determinism, sequence variety, ranges and same-day/next-day seeds.
+  - Verify: `pnpm test tests/game-kit.test.ts`.
+  - Files: `src/kit/rng.ts`, `src/kit/daily.ts`, `tests/game-kit.test.ts`
+
+- [ ] Task 20: game-kit — undo/redo history and elapsed timer (TDD)
+  - Acceptance: `src/kit/history.ts` (`createHistory`, `createHistoryFrom`, `push` clears redo, `undo`/`redo` return null at bounds, `snapshot()` copies entries, range errors on empty/out-of-range restore); `src/kit/timer.ts` (`createTimer` with injected `now`, `start`/`pause`/`reset`/`elapsedMs`/`isRunning`, restore via `elapsedMs`/`running`, negative elapsed throws); tests added.
+  - Verify: `pnpm test tests/game-kit.test.ts`.
+  - Files: `src/kit/history.ts`, `src/kit/timer.ts`, `tests/game-kit.test.ts`
+
+- [ ] Task 21: game-kit — versioned storage, stats, timer display hook
+  - Acceptance: `src/kit/storage.ts` (`StorageLike`, `browserStorage()` as the only localStorage access in guarded try/catch, `createStoredValue` with JSON round-trip, parse rejection, corrupt/missing/throwing → null, save/clear swallow errors, `storage: null` no-ops); `src/kit/stats.ts` (`Outcome`, `OutcomeRecord`, `emptyOutcomeRecord`, immutable `recordOutcome`, `parseOutcomeRecord`); `src/ui/useElapsedMs.ts` hook; tests for storage + stats; timer hook typechecks.
+  - Verify: `pnpm test tests/game-kit.test.ts && tsc --noEmit`.
+  - Files: `src/kit/storage.ts`, `src/kit/stats.ts`, `src/ui/useElapsedMs.ts`, `tests/game-kit.test.ts`
+
+- [ ] Task 22: tic-tac-toe rules and computer player engine (TDD)
+  - Acceptance: `src/games/tic-tac-toe/engine/tic-tac-toe.ts` pure TS: immutable `applyMove` (RangeError on illegal), `winnerOf` (all 8 lines), `isFull`, `legalMoves`, `chooseComputerMove` (easy uniform random, medium win/block/random, hard minimax perfect with rng tie-break, throws on full board); `tests/tic-tac-toe-engine.test.ts`: lines, draws, seeded determinism, easy/medium behavior, exhaustive “hard as O never loses”, hard takes wins/blocks, hard-vs-hard draw.
+  - Verify: `pnpm test tests/tic-tac-toe-engine.test.ts`.
+  - Files: `src/games/tic-tac-toe/engine/tic-tac-toe.ts`, `tests/tic-tac-toe-engine.test.ts`
+
+- [ ] Task 23: tic-tac-toe state, save and stats module (TDD)
+  - Acceptance: `src/games/tic-tac-toe/state.ts` pure: `newGame(mode, difficulty, seed)`, `applyPlayerMove` (player move + immediate computer reply as one round, returns outcome on finish), `undo`, `redo`, `setMode`, `setDifficulty`; round-level history in computer mode, per-move in two-player; redo cleared on move; undo after finish reopens; `statsRecorded` records exactly once; new game resets history/elapsed/guard and keeps mode/difficulty; `parseSavedGame`/`serializeSave`/`parseStats`/`serializeStats` with strict validation; tests per spec.
+  - Verify: `pnpm test tests/tic-tac-toe-state.test.ts`.
+  - Files: `src/games/tic-tac-toe/state.ts`, `tests/tic-tac-toe-state.test.ts`
+
+- [ ] Task 24: Registry entry, EN/ID copy, remove demo
+  - Acceptance: `src/games/registry.ts` holds the `tic-tac-toe` entry (category `classic`, lazy `import("./tic-tac-toe/Game")`); `src/games/demo/` deleted; `game.demo.*` keys removed from both dictionaries; all `game.tic-tac-toe.*` keys added in EN + ID (title “Ayo Tic-Tac-Toe!” in both); registry test demo assertion replaced with tic-tac-toe; CP-V2-1: `pnpm check` green → commit + push.
+  - Verify: `pnpm check`, `pnpm test tests/registry.test.ts tests/i18n.test.ts`.
+  - Files: `src/games/registry.ts`, `src/games/demo/**` (removed), `src/i18n/en.ts`, `src/i18n/id.ts`, `tests/registry.test.ts`
+
+- [ ] Task 25: Tic-tac-toe screen (Game.tsx + CSS)
+  - Acceptance: `Game.tsx` wires engine/state/kit: initial state from save synchronously in `useState` initializer; handlers compute pure transitions, record stats once, save/clear save; save effect while playing; `pagehide` flush; timer start/pause on visibility and finished state; segmented mode/difficulty controls (`aria-pressed`), `role="status"` line, labelled 3×3 button grid with localized cell aria-labels and `aria-disabled` (focus never drops), winning highlight, timer + stats + reset-stats `ConfirmDialog`, Undo/Redo/New game disabled states; tokens-only CSS; fits 360 px; no animations; entry JS gzip ≤ 100 kB; commit + push.
+  - Verify: `pnpm check && pnpm build` (read gzip from build output); browser checks in task 26.
+  - Files: `src/games/tic-tac-toe/Game.tsx`, `src/games/tic-tac-toe/tic-tac-toe.css`
+
+- [ ] Task 26: Browser verification (dev + preview) — CP-V2-2 / CP-V2-3
+  - Acceptance: dev: play both modes + three difficulties keyboard-only; status announcements; undo/redo; timer; stats record + reset dialog; reload resumes board/history/timer/mode/difficulty; finish clears save and records stats once; undo after win reopens; 360 px no horizontal scroll; AA contrast in light/dark/high-contrast; zero console errors. Preview/build: `dist/sw.js` excludes the tic-tac-toe chunk; runtime cache gains it after open; offline play + reload resume; entry JS gzip ≤ 100 kB. Defects fixed, commit + push.
+  - Verify: browser-use checks + build/preview inspection; report results.
+  - Files: any fixes in game/kit files
+
+- [ ] Task 27: QA pass against both specs
+  - Acceptance: every Success criterion in `SPEC-game-kit.md` and `SPEC-tic-tac-toe.md` checked; grep confirms no React/DOM in `src/kit/` logic (outside `browserStorage`) and none in `engine/`/`state.ts`; no hard-coded UI strings; defects fixed with tests; `pnpm check` green; commit + push.
+  - Verify: QA checklist run; results reported.
+  - Files: any defect fixes and tests
+
+- [ ] Task 28: Final wrap-up
+  - Acceptance: specs folded (`Status: implemented` on both V2 specs; shell spec deferred list updated; capability map notes shipped modules); `pnpm check` green; `git status` clean; local `main` equals `origin/main`; Vercel production deployment for the latest push is Ready and the live URL serves the game.
+  - Verify: `git status`, `git log origin/main..HEAD` empty, `curl`/`vercel ls`, live browser check; report repo URL, live URL and CP-V2 results.
+  - Files: `spec/SPEC-game-kit.md`, `spec/SPEC-tic-tac-toe.md`, `spec/SPEC-platform-shell.md`, `spec/capability-map.md`, `tasks/todo.md`

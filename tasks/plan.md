@@ -1,6 +1,8 @@
-# Implementation Plan: platform-shell (BrainFrizz) — V1
+# Implementation Plans: BrainFrizz
 
-Spec: `spec/SPEC-platform-shell.md` (approved)
+- **V1 — platform-shell** (shipped): `spec/SPEC-platform-shell.md` (approved) → sections 1–7 below.
+- **V2 — game-kit + tic-tac-toe**: `spec/SPEC-game-kit.md`, `spec/SPEC-tic-tac-toe.md` (approved) → "V2 Plan" at the end.
+
 Tasks: `tasks/todo.md`
 
 ## 1. Approach
@@ -176,3 +178,105 @@ sequential as listed.
 Everything in the spec's Out of Scope list (game-kit, real games, accounts,
 leaderboards, PWA update prompt/install button, offline banner, custom domain,
 OG/social meta, linter).
+
+---
+
+# V2 Plan: game-kit + tic-tac-toe
+
+Specs: `spec/SPEC-game-kit.md` (approved), `spec/SPEC-tic-tac-toe.md` (approved)
+Tasks: `tasks/todo.md` (Tasks 19–28)
+
+## 1. Approach
+Pure-first TDD: build the six `game-kit` modules, then the tic-tac-toe engine and
+state module, all covered by node-only Vitest tests. Then swap the registry/i18n
+copy (`demo` removed) and build the React UI that wires engine, state, kit, timer
+hook and storage together. Finally verify in the browser (dev + preview), run QA
+against both specs and wrap up. No shell component changes, no new dependencies;
+kit and game code land only in the lazy tic-tac-toe chunk.
+
+## 2. Components
+
+| Component | Files | Responsibility |
+|---|---|---|
+| PRNG + daily seed | `src/kit/rng.ts`, `src/kit/daily.ts` | Mulberry32 + FNV-1a string seeds; `next`/`int`/`pick`; local `dayKey`/`dailySeed`/`dailyRng` |
+| History + timer | `src/kit/history.ts`, `src/kit/timer.ts` | Snapshot stack (push clears redo, copy isolation); injectable-now elapsed timer with restore |
+| Storage + stats | `src/kit/storage.ts`, `src/kit/stats.ts` | `StorageLike`, `browserStorage()` (only localStorage read), `createStoredValue` (versioned keys, safe parse/write); `OutcomeRecord`, `recordOutcome`, `parseOutcomeRecord` |
+| Timer hook | `src/ui/useElapsedMs.ts` | Re-renders once per second while running; clears interval on pause/unmount |
+| Tic-tac-toe engine | `src/games/tic-tac-toe/engine/tic-tac-toe.ts` | Immutable board ops, `winnerOf`, `isFull`, `legalMoves`, `chooseComputerMove` (easy/medium/hard minimax) |
+| Tic-tac-toe state | `src/games/tic-tac-toe/state.ts` | Pure transitions (`newGame`, `applyPlayerMove`, `undo`, `redo`, `setMode`, `setDifficulty`), single-record guard, save/stats parse + serialize |
+| Tic-tac-toe UI | `src/games/tic-tac-toe/Game.tsx`, `tic-tac-toe.css` | React wiring: controls, status, board, info, actions, reset-stats `ConfirmDialog`, timer/visibility/save effects |
+| Registry + copy | `src/games/registry.ts`, `src/i18n/en.ts`, `id.ts` | `demo` → `tic-tac-toe` (category classic); `game.demo.*` removed; `game.tic-tac-toe.*` in EN + ID |
+| Tests | `tests/game-kit.test.ts`, `tests/tic-tac-toe-engine.test.ts`, `tests/tic-tac-toe-state.test.ts`, `tests/registry.test.ts` | Node unit tests; registry demo assertion replaced by tic-tac-toe |
+
+## 3. Key contracts and data flow
+- Kit APIs and engine/state contracts are exactly as written in the two specs.
+  `src/kit/` has no React/DOM except the guarded `browserStorage()` adapter;
+  `engine/` and `state.ts` import neither React nor DOM nor storage globals.
+- Save (`brainfrizz.tic-tac-toe.save.v1`): `{ mode, difficulty, seed, statsRecorded,
+  entries, index, elapsedMs }`; stats (`brainfrizz.tic-tac-toe.stats.v1`):
+  `{ easy, medium, hard }` `OutcomeRecord`s. Version lives in the key.
+- Computer replies happen inside `applyPlayerMove`, so a vs-computer round
+  (player move + reply, or the terminal position) is one pure transition and one
+  history entry. Undo/redo therefore step per round in computer mode and per move
+  in two-player mode. Each computer move seeds `createRng` from the saved `seed`
+  plus the current board, so a resume replays identically.
+- `Game.tsx` lifecycle:
+  - Initial state is built synchronously in a `useState` initializer from the
+    loaded save (invalid → defaults computer/medium). No restore effect, so
+    StrictMode's double-mount cannot clobber the save.
+  - Event handlers compute the next state with the pure state functions from the
+    current render state, then set it. When the transition returns an outcome and
+    `statsRecorded` is false, the handler persists stats immediately (handlers
+    are not double-invoked by StrictMode; state updaters stay pure).
+  - A save effect writes the save while `status === "playing"` (with current
+    `timer.elapsedMs()`) and clears it when the game ends. `pagehide` flushes a
+    final save with the latest elapsed time.
+  - Timer: `createTimer` started/paused by effects keyed on status and document
+    visibility; `useElapsedMs(timer, running)` drives the `m:ss` display.
+  - Reset stats: shared `ConfirmDialog` → clear stats key + zero the display.
+- i18n keys (EN + ID): `game.tic-tac-toe.title` ("Ayo Tic-Tac-Toe!" both) and
+  `description`, plus `mode.*`, `difficulty.*`, `status.*`, `board.label`,
+  `cell.label.*`, `time`, `stats.*` (labels + reset dialog), `actions.*`.
+
+## 4. Implementation order
+
+| Wave | Tasks | Notes |
+|---|---|---|
+| 1 (TDD, pure) | 19 rng + daily → 20 history + timer → 21 storage + stats + timer hook | Independent; all tests in `tests/game-kit.test.ts` |
+| 2 (TDD, pure) | 22 engine → 23 state | State depends on engine + kit |
+| 3 | 24 registry + i18n + demo removal | CP-V2-1: `pnpm check` green → commit + push |
+| 4 | 25 Game.tsx + CSS | Typecheck + build, gzip check; commit + push |
+| 5 | 26 browser verification (dev + preview) | CP-V2-2 UI, CP-V2-3 offline/size; commit + push fixes |
+| 6 | 27 QA against both specs → 28 wrap-up | CP-V2-4: fold specs, clean tree, pushed, live check |
+
+## 5. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| StrictMode double effects clobber save or double-count stats | Initial state from save in `useState` initializer; stats recorded in handlers guarded by `statsRecorded`; updaters pure |
+| Minimax exhaustive test too slow | Memoize position evaluation; exhaustive "hard O never loses" run over reachable states; keep suite well under a few seconds |
+| Contrast of marks / winning highlight in 4 theme combos | Use tokens only (`--color-accent-text`, `--color-text`, `--color-accent-soft`); measure ratios in QA as in V1 |
+| Entry chunk growth from i18n copy | Keys are small and `game.demo.*` is removed; verify entry gzip stays ≤ 100 kB |
+| SW precache accidentally includes game chunk | Plugin BFS follows static imports only; verify `dist/sw.js` and runtime cache in preview |
+| Focus lost after a move | Cells use `aria-disabled` (stay focusable) and no-op when filled or finished |
+| Timer drift on resume / hidden tab | Saved `elapsedMs` restored into `createTimer`; pause on hidden/finished; `pagehide` flush |
+
+## 6. Verification checkpoints
+- **CP-V2-1 — Core logic (after task 24):** `pnpm check` green (kit, engine, state,
+  registry, i18n tests); commit + push.
+- **CP-V2-2 — UI (after tasks 25–26, `pnpm dev`):** both modes and all three
+  difficulties by keyboard; status live region; undo/redo; timer; stats + reset
+  dialog; reload resumes board/history/timer/mode/difficulty; finish clears save
+  and records stats once; undo after win reopens; 360 px no h-scroll; AA contrast
+  in four theme combos; zero console errors.
+- **CP-V2-3 — Offline and size (build + `pnpm preview`):** `dist/sw.js` excludes
+  the tic-tac-toe chunk; runtime cache gains it after first open; offline play
+  and reload resume work; entry JS gzip ≤ 100 kB.
+- **CP-V2-4 — QA and delivery (tasks 27–28):** QA against both specs; specs folded
+  (status implemented, deferred lists updated); `pnpm check` green; tree clean;
+  pushed; Vercel production deployment Ready and live URL serves the game.
+
+## 7. Out of scope for this plan
+As in `spec/SPEC-tic-tac-toe.md`: larger boards/variants, online play, game
+sounds, AI thinking delay, persisting mode/difficulty after a finished game,
+daily-challenge UI, storage migrations.
