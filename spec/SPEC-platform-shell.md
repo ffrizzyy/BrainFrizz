@@ -261,8 +261,11 @@ export interface GameEntry {
   anywhere; importing React or DOM code into a game engine; hard-coded UI text.
 
 ## Out of Scope (Deferred)
-- Saves, undo/redo, timer and stats (module `game-kit`).
-- Real games; `demo` is replaced when the first real game lands.
+- ~~Saves, undo/redo, timer and stats (module `game-kit`).~~ Shipped in V2
+  (`spec/SPEC-game-kit.md`).
+- ~~Real games; `demo` is replaced when the first real game lands.~~ Shipped
+  in V2: `tic-tac-toe` ("Ayo Tic-Tac-Toe!", `spec/SPEC-tic-tac-toe.md`)
+  replaced `demo`.
 - Accounts, leaderboards, online multiplayer.
 - PWA update prompt and in-app install button (SW updates on next visit;
   browser install UI is enough for V1).

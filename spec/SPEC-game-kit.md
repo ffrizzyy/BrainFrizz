@@ -1,6 +1,6 @@
 # Spec: game-kit (BrainFrizz) — V1
 
-Status: proposed
+Status: implemented
 
 Module id: `game-kit` (see `spec/capability-map.md`). Implements the deferred
 game-kit item in `spec/SPEC-platform-shell.md`.

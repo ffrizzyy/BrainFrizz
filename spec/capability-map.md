@@ -49,6 +49,9 @@ crossword → sudoku-port
 
 Tic-tac-toe goes first because it is small and tests the shared parts early.
 
+Shipped: `platform-shell` (V1), `game-kit` and `tic-tac-toe` (V2). All other
+modules are planned.
+
 ## Assumptions
 1. New repository; Ayo Sudoku stays live and unchanged until `sudoku-port`.
 2. Same stack: React 19, TypeScript (strict), Vite 7, plain CSS, Vitest, pnpm.

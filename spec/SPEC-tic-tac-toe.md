@@ -1,6 +1,6 @@
 # Spec: tic-tac-toe (BrainFrizz) — V1
 
-Status: proposed
+Status: implemented
 
 Module id: `tic-tac-toe`, display name "Ayo Tic-Tac-Toe!" (both languages).
 First real game; replaces the `demo` placeholder and is the first consumer of

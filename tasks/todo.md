@@ -1,7 +1,7 @@
 # Tasks: BrainFrizz
 
 - **V1 — platform-shell** (shipped): `spec/SPEC-platform-shell.md` · Tasks 1–18
-- **V2 — game-kit + tic-tac-toe**: `spec/SPEC-game-kit.md`, `spec/SPEC-tic-tac-toe.md` · Tasks 19–28
+- **V2 — game-kit + tic-tac-toe** (shipped): `spec/SPEC-game-kit.md`, `spec/SPEC-tic-tac-toe.md` · Tasks 19–28
 
 Plan: `tasks/plan.md`
 
@@ -139,17 +139,17 @@ checkpoints: V1 after tasks 3, 8, 15, 16, 17, 18; V2 after tasks 24, 25, 26, 27,
   - Verify: `pnpm check && pnpm build` (read gzip from build output); browser checks in task 26.
   - Files: `src/games/tic-tac-toe/Game.tsx`, `src/games/tic-tac-toe/tic-tac-toe.css`
 
-- [ ] Task 26: Browser verification (dev + preview) — CP-V2-2 / CP-V2-3
+- [x] Task 26: Browser verification (dev + preview) — CP-V2-2 / CP-V2-3
   - Acceptance: dev: play both modes + three difficulties keyboard-only; status announcements; undo/redo; timer; stats record + reset dialog; reload resumes board/history/timer/mode/difficulty; finish clears save and records stats once; undo after win reopens; 360 px no horizontal scroll; AA contrast in light/dark/high-contrast; zero console errors. Preview/build: `dist/sw.js` excludes the tic-tac-toe chunk; runtime cache gains it after open; offline play + reload resume; entry JS gzip ≤ 100 kB. Defects fixed, commit + push.
   - Verify: browser-use checks + build/preview inspection; report results.
   - Files: any fixes in game/kit files
 
-- [ ] Task 27: QA pass against both specs
+- [x] Task 27: QA pass against both specs
   - Acceptance: every Success criterion in `SPEC-game-kit.md` and `SPEC-tic-tac-toe.md` checked; grep confirms no React/DOM in `src/kit/` logic (outside `browserStorage`) and none in `engine/`/`state.ts`; no hard-coded UI strings; defects fixed with tests; `pnpm check` green; commit + push.
   - Verify: QA checklist run; results reported.
   - Files: any defect fixes and tests
 
-- [ ] Task 28: Final wrap-up
+- [x] Task 28: Final wrap-up
   - Acceptance: specs folded (`Status: implemented` on both V2 specs; shell spec deferred list updated; capability map notes shipped modules); `pnpm check` green; `git status` clean; local `main` equals `origin/main`; Vercel production deployment for the latest push is Ready and the live URL serves the game.
   - Verify: `git status`, `git log origin/main..HEAD` empty, `curl`/`vercel ls`, live browser check; report repo URL, live URL and CP-V2 results.
   - Files: `spec/SPEC-game-kit.md`, `spec/SPEC-tic-tac-toe.md`, `spec/SPEC-platform-shell.md`, `spec/capability-map.md`, `tasks/todo.md`
