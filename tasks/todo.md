@@ -124,17 +124,17 @@ checkpoints: V1 after tasks 3, 8, 15, 16, 17, 18; V2 after tasks 24, 25, 26, 27,
   - Verify: `pnpm test tests/tic-tac-toe-engine.test.ts`.
   - Files: `src/games/tic-tac-toe/engine/tic-tac-toe.ts`, `tests/tic-tac-toe-engine.test.ts`
 
-- [ ] Task 23: tic-tac-toe state, save and stats module (TDD)
+- [x] Task 23: tic-tac-toe state, save and stats module (TDD)
   - Acceptance: `src/games/tic-tac-toe/state.ts` pure: `newGame(mode, difficulty, seed)`, `applyPlayerMove` (player move + immediate computer reply as one round, returns outcome on finish), `undo`, `redo`, `setMode`, `setDifficulty`; round-level history in computer mode, per-move in two-player; redo cleared on move; undo after finish reopens; `statsRecorded` records exactly once; new game resets history/elapsed/guard and keeps mode/difficulty; `parseSavedGame`/`serializeSave`/`parseStats`/`serializeStats` with strict validation; tests per spec.
   - Verify: `pnpm test tests/tic-tac-toe-state.test.ts`.
   - Files: `src/games/tic-tac-toe/state.ts`, `tests/tic-tac-toe-state.test.ts`
 
-- [ ] Task 24: Registry entry, EN/ID copy, remove demo
+- [x] Task 24: Registry entry, EN/ID copy, remove demo
   - Acceptance: `src/games/registry.ts` holds the `tic-tac-toe` entry (category `classic`, lazy `import("./tic-tac-toe/Game")`); `src/games/demo/` deleted; `game.demo.*` keys removed from both dictionaries; all `game.tic-tac-toe.*` keys added in EN + ID (title “Ayo Tic-Tac-Toe!” in both); registry test demo assertion replaced with tic-tac-toe; CP-V2-1: `pnpm check` green → commit + push.
   - Verify: `pnpm check`, `pnpm test tests/registry.test.ts tests/i18n.test.ts`.
   - Files: `src/games/registry.ts`, `src/games/demo/**` (removed), `src/i18n/en.ts`, `src/i18n/id.ts`, `tests/registry.test.ts`
 
-- [ ] Task 25: Tic-tac-toe screen (Game.tsx + CSS)
+- [x] Task 25: Tic-tac-toe screen (Game.tsx + CSS)
   - Acceptance: `Game.tsx` wires engine/state/kit: initial state from save synchronously in `useState` initializer; handlers compute pure transitions, record stats once, save/clear save; save effect while playing; `pagehide` flush; timer start/pause on visibility and finished state; segmented mode/difficulty controls (`aria-pressed`), `role="status"` line, labelled 3×3 button grid with localized cell aria-labels and `aria-disabled` (focus never drops), winning highlight, timer + stats + reset-stats `ConfirmDialog`, Undo/Redo/New game disabled states; tokens-only CSS; fits 360 px; no animations; entry JS gzip ≤ 100 kB; commit + push.
   - Verify: `pnpm check && pnpm build` (read gzip from build output); browser checks in task 26.
   - Files: `src/games/tic-tac-toe/Game.tsx`, `src/games/tic-tac-toe/tic-tac-toe.css`

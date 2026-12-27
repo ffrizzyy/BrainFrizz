@@ -165,11 +165,12 @@ describe("real game registry", () => {
     expect(games.map((game) => game.id).sort()).toEqual(folders);
   });
 
-  it("registers demo as a logic game titled Ayo Demo! in both languages", () => {
-    const demo = games.find((game) => game.id === "demo");
-    expect(demo?.category).toBe("logic");
-    expect(t("en", "game.demo.title")).toBe("Ayo Demo!");
-    expect(t("id", "game.demo.title")).toBe("Ayo Demo!");
+  it("registers tic-tac-toe as a classic game titled Ayo Tic-Tac-Toe! in both languages", () => {
+    expect(games.map((game) => game.id)).toEqual(["tic-tac-toe"]);
+    const game = games.find((entry) => entry.id === "tic-tac-toe");
+    expect(game?.category).toBe("classic");
+    expect(t("en", "game.tic-tac-toe.title")).toBe("Ayo Tic-Tac-Toe!");
+    expect(t("id", "game.tic-tac-toe.title")).toBe("Ayo Tic-Tac-Toe!");
   });
 
   it("lazy-loads a default-exported component for every game", async () => {

@@ -68,7 +68,7 @@ export function applyMove(board: Board, index: number, mark: Mark): Board {
   return next;
 }
 
-function sideToMove(board: Board): Mark {
+export function sideToMove(board: Board): Mark {
   let x = 0;
   let o = 0;
   for (const cell of board) {

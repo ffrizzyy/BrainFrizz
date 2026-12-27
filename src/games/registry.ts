@@ -2,10 +2,10 @@ import type { GameEntry } from "../shell/registry";
 
 export const games: readonly GameEntry[] = [
   {
-    id: "demo",
-    category: "logic",
-    titleKey: "game.demo.title",
-    descriptionKey: "game.demo.description",
-    load: async () => import("./demo/Game"),
+    id: "tic-tac-toe",
+    category: "classic",
+    titleKey: "game.tic-tac-toe.title",
+    descriptionKey: "game.tic-tac-toe.description",
+    load: async () => import("./tic-tac-toe/Game"),
   },
 ];
