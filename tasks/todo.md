@@ -176,12 +176,12 @@ checkpoints: V1 after tasks 3, 8, 15, 16, 17, 18; V2 after tasks 24, 25, 26, 27,
   - Verify: `pnpm check` green → commit + push.
   - Files: `src/shell/HomeScreen.tsx`, `src/shell/CategoryTabs.tsx` (replaces `CategoryChips.tsx`), `src/shell/GameCard.tsx`, `src/shell/home.css`
 
-- [ ] Task 33: Game shell, dialog, settings and about restyle
+- [x] Task 33: Game shell, dialog, settings and about restyle
   - Acceptance: back link tracked caps ink; error panel ink border, serif title, violet retry; spinner ink/violet; confirm dialog paper + ink hairline, serif title, no shadow, dark backdrop; settings groups as hairline-ruled sections with serif legends; about lead serif, version kicker, credits as ruled list (no cards).
   - Verify: `pnpm check`.
   - Files: `src/shell/game-screen.css`, `src/shell/settings.css`, `src/shell/about.css`
 
-- [ ] Task 34: Tic-tac-toe editorial restyle — CP-V3-3
+- [x] Task 34: Tic-tac-toe editorial restyle — CP-V3-3
   - Acceptance: crossword hairline board (internal ink rules only, no outer box, serif X/O glyphs, hover wash + dot hint on empty cells, `aria-disabled` kept, winning cells accent-soft + 2 px accent ring + accent marks); rectangular ink-outline segmented controls (pressed = ink fill); serif status line with accent modifier when finished; tracked-caps info line; ghost reset-stats button; violet "New round" primary; Undo/Redo outline buttons with global disabled style; `pnpm build` entry gzip ≤ 100 kB.
   - Verify: `pnpm check && pnpm build`; commit + push.
   - Files: `src/games/tic-tac-toe/Game.tsx`, `src/games/tic-tac-toe/tic-tac-toe.css`

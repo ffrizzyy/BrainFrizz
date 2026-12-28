@@ -9,14 +9,18 @@
   gap: var(--space-1);
   justify-self: start;
   min-height: var(--tap-size);
-  color: var(--color-accent-text);
-  font-size: var(--text-sm);
+  color: var(--color-text);
+  font-size: var(--text-2xs);
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   text-decoration: none;
 }
 
 .back-link:hover {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
 }
 
 .back-link:focus-visible {
@@ -53,7 +57,7 @@
   justify-items: start;
   padding: var(--space-5);
   border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
 }
 

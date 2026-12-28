@@ -271,7 +271,10 @@ export default function TicTacToeGame() {
         )}
       </div>
 
-      <p className="ttt-status" role="status">
+      <p
+        className={isPlaying ? "ttt-status" : "ttt-status ttt-status--done"}
+        role="status"
+      >
         {statusMessage}
       </p>
 

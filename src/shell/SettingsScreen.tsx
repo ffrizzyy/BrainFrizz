@@ -139,7 +139,7 @@ export function SettingsScreen() {
       <div className="settings__footer">
         <button
           type="button"
-          className="btn btn--secondary"
+          className="btn btn--ghost"
           onClick={() => setConfirmingReset(true)}
         >
           {t("shell.settings.reset")}
