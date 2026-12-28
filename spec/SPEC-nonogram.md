@@ -25,6 +25,11 @@ emblem, the dictionaries and removing the nonogram ghost entry.
   **Check progress** button (flags whether shaded cells still match the
   solution), **Daily puzzle** (one seeded puzzle per day, same size for
   everyone, resets at local midnight).
+- Post-ship additions (2026-12-29, user request): **drag painting**
+  (paint like the first cell, right-drag crosses out, touch drag, one undo
+  step per stroke) and **column clue numbers centered** over their columns
+  (row clues stay vertically centered on their row, right-aligned against
+  the board); see Input model and UI.
 
 ## Rules and game flow
 - Grid: `n × n` cells, `n ∈ {5, 10, 15}`, row-major indices `0 … n²−1`. Each
@@ -71,13 +76,26 @@ emblem, the dictionaries and removing the nonogram ghost entry.
   - Cross-out tool on a cell: `marked` → `empty`; otherwise → `marked`.
   - (The other tool's state is simply replaced: cross-out on a filled cell
     marks it, fill on a marked cell fills it.)
-- Pointer: primary click/tap applies the active tool; right-click applies
-  Cross out without changing the selected tool (context menu suppressed).
+- Pointer: primary press on a cell applies the active tool; right-button
+  press applies Cross out without changing the selected tool (context menu
+  suppressed).
+  - Drag painting: after a press, dragging across cells paints the same
+    outcome the press produced on its first cell (Fill on a `filled` cell
+    erases, Fill otherwise fills; Cross out on a `marked` cell erases,
+    Cross out otherwise marks) onto every cell the pointer passes; cells
+    skipped along the same row or column are included. A right-button drag
+    paints Cross out throughout. Works with mouse, touch and pen (`touch-
+    action: none` on cells); a stroke ends on release, cancel or lost
+    pointer capture.
+  - A whole drag stroke is **one history entry** (one Undo step); a plain
+    press-release is a one-cell stroke. Solving during a drag ends the
+    stroke and locks the board as usual.
 - Keyboard: the board is **one tab stop** (roving `tabindex`). Arrow keys
   move focus between cells (clamped at edges); `Home`/`End` move to the first
   and last cell of the row; `Enter`/`Space` apply the active tool. The tool,
   mode and size controls are ordinary buttons reachable by Tab.
-- Every action is one history entry (cell change or hint reveal).
+- Every action is one history entry (cell change, drag stroke or hint
+  reveal).
 
 ### Solve, lock and records
 - After every change the engine checks `isSolved`: the set of `filled` cells
@@ -98,8 +116,9 @@ emblem, the dictionaries and removing the nonogram ghost entry.
   save.
 
 ### Undo / redo
-- One history entry per action (cell change or hint reveal); entry 0 is the
-  all-empty grid. Undo/redo walk the grid snapshots (game-kit `History`).
+- One history entry per action (cell change, drag stroke or hint reveal);
+  entry 0 is the all-empty grid. Undo/redo walk the grid snapshots (game-kit
+  `History`).
 - Any new action clears redo. Undo/redo never change the timer and never
   double-count records (records are written only at the solve transition;
   undo is disabled once solved). Undo/redo are disabled after solve.
@@ -207,9 +226,11 @@ serif `h1` "Ayo Lukis!" handled by the shell; quiet-editorial style per
    while playing, `--color-accent-text` when solved. Playing copy, solved
    copy naming the picture and the time, daily-solved copy.
 3. **Board**: crossword hairline grid — one CSS grid with a corner cell,
-   column clues across the top (bottom-aligned stacks), row clues down the
-   left (right-aligned), and `n × n` transparent cell buttons, square via
-   `aspect-ratio: 1`, internal rules only (no outer box): 1px
+   column clues across the top (bottom-aligned stacks, each number centered
+   horizontally over its column), row clues down the left (vertically
+   centered on their row, right-aligned against the board), and `n × n`
+   transparent cell buttons, square via `aspect-ratio: 1`, internal rules
+   only (no outer box): 1px
    `--color-border` cell rules and 2px `--color-border-strong` group rules
    every 5 cells on 10×10 and 15×15 (5×5 uses ink rules like the tic-tac-toe
    board). Clues: Outfit 600, tabular numerals, ink; a clue whose line's
@@ -218,7 +239,9 @@ serif `h1` "Ayo Lukis!" handled by the shell; quiet-editorial style per
    - Cell states, never color-only: `empty` = transparent; `filled` = solid
      ink fill (`--color-text`); `marked` = centered "×" glyph in ink. Hover
      on an empty cell: wash background plus a faint hint glyph for the active
-     tool (ink square or "×"). Solved: filled cells switch to a solid
+     tool (ink square or "×"); the hint glyph is hidden while a drag stroke
+     is in progress (`data-dragging="true"` on the board). Solved: filled
+     cells switch to a solid
      `--color-accent-text` fill so the picture reads in the accent.
    - Accessible names: board group `role="group"` labelled ("Puzzle board");
      every cell button named "Row r, column c: empty / shaded / crossed out"
@@ -311,7 +334,8 @@ them).
       engine/nonogram.ts       pure engine: clues, line solver, uniqueness,
                                isSolved, checkProgress, hintFor, isLineSatisfied
       engine/pictures.ts       named pixel-picture catalogue (data + nameKey)
-      state.ts                 pure state: newGame, applyCell, applyHint, undo,
+      state.ts                 pure state: newGame, applyCell, beginStroke,
+                               continueStroke, strokePath, applyHint, undo,
                                redo, daily picture/day handling, recordSolve,
                                save/stats parse+serialize
     src/games/registry.ts      add nonogram entry (category "logic") after
@@ -359,6 +383,10 @@ them).
   when every consistent placement of the clue agrees on it. Propagation
   iterates all rows then columns until nothing changes.
 - State API (pure): `newGame(mode, size, pictureId, dayKey)`, `applyCell`,
+  `beginStroke(state, index, tool)`, `continueStroke(state, stroke, index)`,
+  `strokePath(from, to, size)` (a stroke paints one outcome onto every cell
+  it passes, folded into a single history entry; `strokePath` fills in the
+  skipped cells of a straight row or column segment),
   `applyHint`, `undo`, `redo`, `setMode`, `setSize`, `newPuzzle`,
   `isSolvedState`, `recordSolve`, `restoreSave(save, todayKey)`,
   `parseSavedGame`, `serializeSave`, `parseStats`, `serializeStats`,
@@ -460,8 +488,14 @@ Vitest, node environment:
   wrong but consistent, `none` case); `checkProgress` counts only wrong
   filled cells, ignores marks; `isSolved` exact match; `isLineSatisfied`.
 - `tests/nonogram-state.test.ts`: defaults (casual, medium); tool
-  transitions for cell states (fill/mark/clear/overwrite); undo/redo, redo
-  cleared by new action; hint applied as an undoable entry; solve detection
+  transitions for cell states (fill/mark/clear/overwrite); drag strokes
+  (paint-like-first-cell outcomes incl. erase, cross-out, a whole stroke as
+  one history entry, undo/redo of the stroke, redo cleared on stroke start,
+  cells already carrying the outcome ignored, solve mid-stroke reported once
+  and locked afterwards, out-of-range indices); `strokePath` (row/column
+  segments both directions, diagonals, same cell, no previous cell);
+  undo/redo, redo cleared by new action; hint applied as an undoable entry;
+  solve detection
   → record once (casual: size record; daily: medium + daily day/time) and
   save cleared; best-time update logic; new puzzle avoids the same picture
   and resets timer/history; setMode/setSize start fresh; daily mode: today's
@@ -479,7 +513,11 @@ Vitest, node environment:
   history, timer, mode and size; daily: solve, reload → daily-solved view,
   switching to casual works, fake yesterday's `lastSolvedDay` restores
   today's daily; reset-stats dialog; right-click marks without switching
-  tool; keyboard-only play (tab stops, arrows, Enter/Space, tool switch);
+  tool; drag-paint a run of cells with mouse and with touch (one undo step,
+  drag starting on a filled cell erases, right-drag crosses out, a drag
+  that completes the picture locks the board); column clue numbers centered
+  over their columns; keyboard-only play (tab stops, arrows, Enter/Space,
+  tool switch);
   360 px layout for 15×15 with no horizontal scroll; light/dark/high-contrast
   contrast audit (clues, filled, marked, solved accent fill, disabled);
   offline play after one open; SW runtime cache gains only the nonogram
@@ -506,7 +544,9 @@ Vitest, node environment:
   `#/game/nonogram`); the ghost list is klondike, crossword, jigsaw; every
   category tab still shows at least one tile.
 - 5×5, 10×10 and 15×15 casual puzzles and the 10×10 daily puzzle are
-  playable by keyboard, mouse and touch; every catalogue puzzle has exactly
+  playable by keyboard, mouse and touch (tap, right-click and drag-paint,
+  one undo step per stroke, clues centered over their column / row); every
+  catalogue puzzle has exactly
   one solution and is solvable by line deduction alone (enforced by tests).
 - Hint reveals one cell with its reason; Check progress reports matching /
   wrong fills; the picture's name is revealed on solve; the daily rotates

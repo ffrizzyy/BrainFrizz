@@ -11,6 +11,8 @@ import {
   STATS_KEY,
   applyCell,
   applyHint,
+  beginStroke,
+  continueStroke,
   emptyStats,
   isSolvedState,
   newCasualGame,
@@ -27,10 +29,12 @@ import {
   serializeStats,
   setMode,
   setSize,
+  strokePath,
   undo,
   type GameState,
   type NonogramStats,
   type SavedGame,
+  type Stroke,
 } from "../src/games/nonogram/state";
 
 const TODAY = new Date(2026, 11, 29, 12, 0, 0);
@@ -194,6 +198,165 @@ describe("applyCell", () => {
     const solved = applyCell(state, 12, "fill");
     expect(solved.justSolved).toBe(true);
     expect(isSolvedState(solved.state)).toBe(true);
+  });
+});
+
+describe("drag strokes", () => {
+  function runStroke(
+    state: GameState,
+    indices: number[],
+    tool: "fill" | "mark",
+  ): { state: GameState; stroke: Stroke | null; justSolved: boolean } {
+    const [first, ...rest] = indices;
+    if (first === undefined) return { state, stroke: null, justSolved: false };
+    const begin = beginStroke(state, first, tool);
+    let current = begin.state;
+    let stroke = begin.stroke;
+    let justSolved = begin.justSolved;
+    for (const index of rest) {
+      if (stroke === null) break;
+      const step = continueStroke(current, stroke, index);
+      current = step.state;
+      stroke = step.stroke;
+      justSolved = step.justSolved;
+    }
+    return { state: current, stroke, justSolved };
+  }
+
+  it("paints every cell in the stroke with the pressed cell's outcome", () => {
+    const result = runStroke(stepsGame(), [0, 1, 2], "fill");
+    expect(result.stroke?.outcome).toBe("filled");
+    expect(result.state.history.present().slice(0, 3)).toEqual([
+      "filled",
+      "filled",
+      "filled",
+    ]);
+    expect(result.justSolved).toBe(false);
+  });
+
+  it("keeps a whole stroke as one history entry", () => {
+    const state = runStroke(stepsGame(), [0, 1, 2], "fill").state;
+    expect(state.history.snapshot().entries).toHaveLength(2);
+    expect(state.history.canUndo()).toBe(true);
+    const back = undo(state);
+    expect(back.history.present()).toEqual(new Array(25).fill("empty"));
+    expect(redo(back).history.present().slice(0, 3)).toEqual([
+      "filled",
+      "filled",
+      "filled",
+    ]);
+  });
+
+  it("erases across the stroke when it starts on a filled cell", () => {
+    const filled = runStroke(stepsGame(), [0, 1, 2], "fill").state;
+    const erased = runStroke(filled, [1, 0, 2], "fill");
+    expect(erased.stroke?.outcome).toBe("empty");
+    expect(erased.state.history.present().slice(0, 3)).toEqual([
+      "empty",
+      "empty",
+      "empty",
+    ]);
+    expect(erased.state.history.snapshot().entries).toHaveLength(3);
+    expect(undo(erased.state).history.present().slice(0, 3)).toEqual([
+      "filled",
+      "filled",
+      "filled",
+    ]);
+  });
+
+  it("cross-out strokes mark cells and replace other states", () => {
+    const filled = applyCell(stepsGame(), 4, "fill").state;
+    const result = runStroke(filled, [3, 4], "mark");
+    expect(result.stroke?.outcome).toBe("marked");
+    expect(result.state.history.present().slice(3, 5)).toEqual([
+      "marked",
+      "marked",
+    ]);
+  });
+
+  it("ignores cells that already carry the stroke's outcome", () => {
+    const begin = beginStroke(stepsGame(), 0, "fill");
+    const again = continueStroke(begin.state, begin.stroke!, 0);
+    expect(again.state).toBe(begin.state);
+    expect(again.stroke).toBe(begin.stroke);
+    expect(again.justSolved).toBe(false);
+    expect(again.state.history.snapshot().entries).toHaveLength(2);
+  });
+
+  it("clears redo when a stroke starts", () => {
+    let state = applyCell(stepsGame(), 0, "fill").state;
+    state = undo(state);
+    expect(state.history.canRedo()).toBe(true);
+    state = runStroke(state, [3, 4], "fill").state;
+    expect(state.history.canRedo()).toBe(false);
+    expect(state.history.snapshot().entries).toHaveLength(2);
+    expect(state.history.present().slice(3, 5)).toEqual(["filled", "filled"]);
+  });
+
+  it("reports a solve mid-stroke once and locks the board", () => {
+    const roof = newGame("casual", 5, "roof", null);
+    const first = beginStroke(roof, 0, "fill");
+    expect(first.justSolved).toBe(false);
+    let state = first.state;
+    let stroke = first.stroke!;
+    for (const index of [1, 2, 3]) {
+      const step = continueStroke(state, stroke, index);
+      expect(step.justSolved).toBe(false);
+      state = step.state;
+      stroke = step.stroke!;
+    }
+    const last = continueStroke(state, stroke, 4);
+    expect(last.justSolved).toBe(true);
+    expect(isSolvedState(last.state)).toBe(true);
+
+    expect(beginStroke(last.state, 0, "fill")).toEqual({
+      state: last.state,
+      stroke: null,
+      justSolved: false,
+    });
+    expect(continueStroke(last.state, last.stroke!, 0)).toEqual({
+      state: last.state,
+      stroke: null,
+      justSolved: false,
+    });
+  });
+
+  it("rejects indices outside the grid", () => {
+    const state = stepsGame();
+    expect(() => beginStroke(state, -1, "fill")).toThrow(RangeError);
+    expect(() => beginStroke(state, 25, "fill")).toThrow(RangeError);
+    expect(() => beginStroke(state, 1.5, "fill")).toThrow(RangeError);
+    const begin = beginStroke(state, 0, "fill");
+    expect(() => continueStroke(begin.state, begin.stroke!, 25)).toThrow(RangeError);
+    expect(() => continueStroke(begin.state, begin.stroke!, 0.5)).toThrow(RangeError);
+  });
+});
+
+describe("strokePath", () => {
+  it("fills skipped cells along a row in either direction", () => {
+    expect(strokePath(0, 4, 5)).toEqual([1, 2, 3, 4]);
+    expect(strokePath(29, 25, 10)).toEqual([28, 27, 26, 25]);
+  });
+
+  it("fills skipped cells along a column in either direction", () => {
+    expect(strokePath(0, 40, 10)).toEqual([10, 20, 30, 40]);
+    expect(strokePath(44, 4, 10)).toEqual([34, 24, 14, 4]);
+  });
+
+  it("jumps straight to the target when both row and column change", () => {
+    expect(strokePath(0, 33, 10)).toEqual([33]);
+    expect(strokePath(12, 7, 5)).toEqual([7]);
+  });
+
+  it("returns nothing for the same cell and the target when there is no previous cell", () => {
+    expect(strokePath(5, 5, 10)).toEqual([]);
+    expect(strokePath(null, 7, 10)).toEqual([7]);
+  });
+
+  it("rejects indices outside the grid", () => {
+    expect(() => strokePath(0, 25, 5)).toThrow(RangeError);
+    expect(() => strokePath(0, -1, 5)).toThrow(RangeError);
+    expect(() => strokePath(30, 0, 5)).toThrow(RangeError);
   });
 });
 

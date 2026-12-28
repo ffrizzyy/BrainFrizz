@@ -5,7 +5,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
-  type MouseEvent,
+  type PointerEvent,
 } from "react";
 import type { TranslationKey } from "../../i18n";
 import { dayKey as dayKeyOf } from "../../kit/daily";
@@ -28,6 +28,8 @@ import {
   STATS_KEY,
   applyCell,
   applyHint,
+  beginStroke,
+  continueStroke,
   emptyStats,
   isSolvedState,
   newCasualGame,
@@ -44,11 +46,13 @@ import {
   serializeStats,
   setMode,
   setSize,
+  strokePath,
   undo,
   type GameState,
   type Mode,
   type NonogramStats,
   type SavedGame,
+  type Stroke,
   type Tool,
 } from "./state";
 import "./nonogram.css";
@@ -192,10 +196,19 @@ export default function NonogramGame() {
   const [solvedMs, setSolvedMs] = useState<number | null>(null);
   const [focusIndex, setFocusIndex] = useState(0);
   const [resetOpen, setResetOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [visible, setVisible] = useState(
     () => document.visibilityState === "visible",
   );
   const boardRef = useRef<HTMLDivElement>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const strokeRef = useRef<{
+    pointerId: number;
+    stroke: Stroke;
+    lastIndex: number;
+  } | null>(null);
+  const pointerGestureRef = useRef(false);
 
   const todayKey = dayKeyOf(today);
   const { size } = state;
@@ -259,6 +272,8 @@ export default function NonogramGame() {
   }, [state, timer, solved]);
 
   const startGame = (next: GameState) => {
+    stopStroke();
+    stateRef.current = next;
     setState(next);
     setTimer(createTimer({ now: nowMs }));
     setSolvedMs(null);
@@ -280,28 +295,115 @@ export default function NonogramGame() {
     setStats(nextStats);
   };
 
+  const commitState = (next: GameState) => {
+    stateRef.current = next;
+    setState(next);
+  };
+
+  const stopStroke = () => {
+    strokeRef.current = null;
+    setDragging(false);
+  };
+
   const handleCell = (index: number, forcedTool?: Tool) => {
     if (solved) return;
-    const result = applyCell(state, index, forcedTool ?? tool);
-    setState(result.state);
+    const result = applyCell(stateRef.current, index, forcedTool ?? tool);
+    commitState(result.state);
     setFeedback(null);
     if (result.justSolved) finishSolve(result.state);
   };
 
-  const handleContextMenu = (event: MouseEvent<HTMLButtonElement>, index: number) => {
+  const handleBoardPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (solved || !event.isPrimary || strokeRef.current) return;
+    if (event.button !== 0 && event.button !== 2) return;
+    const target = event.target as Element | null;
+    const cellEl = target?.closest<HTMLElement>("[data-cell]");
+    if (!cellEl || !event.currentTarget.contains(cellEl)) return;
+    const index = Number(cellEl.dataset.cell);
+    if (!Number.isInteger(index)) return;
+
+    const result = beginStroke(
+      stateRef.current,
+      index,
+      event.button === 2 ? "mark" : tool,
+    );
+    if (!result.stroke) return;
     event.preventDefault();
-    handleCell(index, "mark");
+    pointerGestureRef.current = true;
+    cellEl.focus({ preventScroll: true });
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Synthetic pointer events have no active pointer to capture.
+    }
+    setFeedback(null);
+    commitState(result.state);
+    if (result.justSolved) {
+      stopStroke();
+      finishSolve(result.state);
+      return;
+    }
+    strokeRef.current = {
+      pointerId: event.pointerId,
+      stroke: result.stroke,
+      lastIndex: index,
+    };
+    setDragging(true);
+  };
+
+  const handleBoardPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const active = strokeRef.current;
+    if (!active || active.pointerId !== event.pointerId) return;
+    if (event.pointerType === "mouse" && (event.buttons & 3) === 0) {
+      stopStroke();
+      return;
+    }
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    const cellEl = hit?.closest<HTMLElement>("[data-cell]");
+    if (!cellEl || !boardRef.current?.contains(cellEl)) return;
+    const index = Number(cellEl.dataset.cell);
+    if (!Number.isInteger(index) || index === active.lastIndex) return;
+
+    let current = stateRef.current;
+    let stroke = active.stroke;
+    let solvedNow = false;
+    for (const step of strokePath(active.lastIndex, index, current.size)) {
+      const result = continueStroke(current, stroke, step);
+      current = result.state;
+      if (!result.stroke) break;
+      stroke = result.stroke;
+      if (result.justSolved) {
+        solvedNow = true;
+        break;
+      }
+    }
+    active.stroke = stroke;
+    active.lastIndex = index;
+    commitState(current);
+    if (solvedNow) {
+      stopStroke();
+      finishSolve(current);
+    }
+  };
+
+  const handleBoardPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
+    if (strokeRef.current?.pointerId === event.pointerId) stopStroke();
+    window.setTimeout(() => {
+      pointerGestureRef.current = false;
+    }, 0);
   };
 
   const handleUndo = () => {
     if (solved) return;
-    setState(undo(state));
+    stopStroke();
+    commitState(undo(stateRef.current));
     setFeedback(null);
   };
 
   const handleRedo = () => {
     if (solved) return;
-    setState(redo(state));
+    stopStroke();
+    commitState(redo(stateRef.current));
     setFeedback(null);
   };
 
@@ -334,8 +436,9 @@ export default function NonogramGame() {
 
   const handleHint = () => {
     if (solved) return;
-    const result = applyHint(state);
-    if (result.hint.kind === "reveal") setState(result.state);
+    stopStroke();
+    const result = applyHint(stateRef.current);
+    if (result.hint.kind === "reveal") commitState(result.state);
     if (result.justSolved) {
       setFeedback(null);
       finishSolve(result.state);
@@ -401,6 +504,10 @@ export default function NonogramGame() {
       case "End":
         next = row * size + size - 1;
         break;
+      case "Enter":
+      case " ":
+        pointerGestureRef.current = false;
+        return;
       default:
         return;
     }
@@ -539,9 +646,16 @@ export default function NonogramGame() {
         className="ng-board"
         data-size={size}
         data-solved={solved ? "true" : undefined}
+        data-dragging={dragging ? "true" : undefined}
         style={{ "--ng-n": size } as CSSProperties}
         role="group"
         aria-label={t("game.nonogram.board.label")}
+        onPointerDown={handleBoardPointerDown}
+        onPointerMove={handleBoardPointerMove}
+        onPointerUp={handleBoardPointerEnd}
+        onPointerCancel={handleBoardPointerEnd}
+        onLostPointerCapture={handleBoardPointerEnd}
+        onContextMenu={(event) => event.preventDefault()}
       >
         <div className="ng-corner" aria-hidden="true" />
         {puzzle.clues.columns.map((clue, col) => {
@@ -593,8 +707,10 @@ export default function NonogramGame() {
                     aria-label={cellLabel(index, cell)}
                     aria-disabled={solved || undefined}
                     tabIndex={index === focusIndex ? 0 : -1}
-                    onClick={() => handleCell(index)}
-                    onContextMenu={(event) => handleContextMenu(event, index)}
+                    onClick={(event) => {
+                      if (event.detail !== 0 || pointerGestureRef.current) return;
+                      handleCell(index);
+                    }}
                     onKeyDown={(event) => handleCellKeyDown(event, index)}
                     onFocus={() => setFocusIndex(index)}
                   >

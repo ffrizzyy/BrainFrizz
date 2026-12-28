@@ -1,4 +1,9 @@
-import { createHistory, createHistoryFrom, type History } from "../../kit/history";
+import {
+  createHistory,
+  createHistoryFrom,
+  type History,
+  type HistorySnapshot,
+} from "../../kit/history";
 import type { Rng } from "../../kit/rng";
 import { dayKey as dayKeyOf } from "../../kit/daily";
 import {
@@ -35,6 +40,18 @@ export interface Transition {
 export interface HintTransition {
   state: GameState;
   hint: HintResult;
+  justSolved: boolean;
+}
+
+export interface Stroke {
+  outcome: CellMark;
+  before: HistorySnapshot<Grid>;
+  grid: Grid;
+}
+
+export interface StrokeTransition {
+  state: GameState;
+  stroke: Stroke | null;
   justSolved: boolean;
 }
 
@@ -150,29 +167,111 @@ function replaceHistory(state: GameState, history: History<Grid>): GameState {
   return { ...state, history };
 }
 
-export function applyCell(state: GameState, index: number, tool: Tool): Transition {
+function outcomeFor(cell: CellMark, tool: Tool): CellMark {
+  if (tool === "fill") return cell === "filled" ? "empty" : "filled";
+  return cell === "marked" ? "empty" : "marked";
+}
+
+function assertCellIndex(state: GameState, index: number): void {
   const cells = state.size * state.size;
   if (!Number.isInteger(index) || index < 0 || index >= cells) {
     throw new RangeError(`Cell index ${index} is out of range for ${state.size}×${state.size}`);
   }
+}
+
+export function applyCell(state: GameState, index: number, tool: Tool): Transition {
+  assertCellIndex(state, index);
   if (isSolvedState(state)) return { state, justSolved: false };
 
   const grid = state.history.present();
   const nextGrid = [...grid];
-  const cell = nextGrid[index]!;
-  nextGrid[index] =
-    tool === "fill"
-      ? cell === "filled"
-        ? "empty"
-        : "filled"
-      : cell === "marked"
-        ? "empty"
-        : "marked";
+  nextGrid[index] = outcomeFor(nextGrid[index]!, tool);
 
   const history = createHistoryFrom(state.history.snapshot());
   history.push(nextGrid);
   const next = replaceHistory(state, history);
   return { state: next, justSolved: isSolvedState(next) };
+}
+
+export function beginStroke(
+  state: GameState,
+  index: number,
+  tool: Tool,
+): StrokeTransition {
+  assertCellIndex(state, index);
+  if (isSolvedState(state)) return { state, stroke: null, justSolved: false };
+
+  const before = state.history.snapshot();
+  const grid = [...before.entries[before.index]!];
+  const outcome = outcomeFor(grid[index]!, tool);
+  grid[index] = outcome;
+
+  const history = createHistoryFrom(before);
+  history.push(grid);
+  const next = replaceHistory(state, history);
+  return {
+    state: next,
+    stroke: { outcome, before, grid },
+    justSolved: isSolvedState(next),
+  };
+}
+
+export function continueStroke(
+  state: GameState,
+  stroke: Stroke,
+  index: number,
+): StrokeTransition {
+  assertCellIndex(state, index);
+  if (isSolvedState(state)) return { state, stroke: null, justSolved: false };
+  if (stroke.grid[index] === stroke.outcome) {
+    return { state, stroke, justSolved: false };
+  }
+
+  const grid = [...stroke.grid];
+  grid[index] = stroke.outcome;
+  const history = createHistoryFrom(stroke.before);
+  history.push(grid);
+  const next = replaceHistory(state, history);
+  return {
+    state: next,
+    stroke: { ...stroke, grid },
+    justSolved: isSolvedState(next),
+  };
+}
+
+export function strokePath(from: number | null, to: number, size: Size): number[] {
+  const cells = size * size;
+  if (!Number.isInteger(to) || to < 0 || to >= cells) {
+    throw new RangeError(`Cell index ${to} is out of range for ${size}×${size}`);
+  }
+  if (from === null) return [to];
+  if (!Number.isInteger(from) || from < 0 || from >= cells) {
+    throw new RangeError(`Cell index ${from} is out of range for ${size}×${size}`);
+  }
+  if (from === to) return [];
+
+  const fromRow = Math.floor(from / size);
+  const fromCol = from % size;
+  const toRow = Math.floor(to / size);
+  const toCol = to % size;
+  const path: number[] = [];
+  if (fromRow === toRow) {
+    const step = toCol > fromCol ? 1 : -1;
+    for (let col = fromCol + step; ; col += step) {
+      path.push(fromRow * size + col);
+      if (col === toCol) break;
+    }
+    return path;
+  }
+  if (fromCol === toCol) {
+    const step = toRow > fromRow ? 1 : -1;
+    for (let row = fromRow + step; ; row += step) {
+      path.push(row * size + fromCol);
+      if (row === toRow) break;
+    }
+    return path;
+  }
+  return [to];
 }
 
 export function applyHint(state: GameState): HintTransition {
