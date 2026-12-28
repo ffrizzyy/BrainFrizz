@@ -166,12 +166,12 @@ checkpoints: V1 after tasks 3, 8, 15, 16, 17, 18; V2 after tasks 24, 25, 26, 27,
   - Verify: `pnpm check` green → commit + push.
   - Files: `src/shell/settings/store.ts`, `tests/settings.test.ts`, `src/shell/Header.tsx`, `src/shell/shell.css`, `src/i18n/en.ts`, `src/i18n/id.ts`
 
-- [ ] Task 31: Deadpan copy deck EN/ID and upcoming ghost list
+- [x] Task 31: Deadpan copy deck EN/ID and upcoming ghost list
   - Acceptance: all copy-deck strings from `spec/SPEC-ui-redesign.md` in `en.ts` + `id.ts` (incl. new keys `shell.home.kicker`, `shell.comingSoon`, `shell.play`, `shell.theme.toDark`, `shell.theme.toLight`, `game.soon.*`); `src/games/upcoming.ts` lists nonogram/logic, klondike/cards, crossword/word, jigsaw/picture with typed `TranslationKey`s; new `tests/upcoming.test.ts` (unique kebab ids, no registry collision, valid categories, every category covered by live or upcoming, copy present in both dictionaries).
   - Verify: `pnpm test tests/i18n.test.ts tests/upcoming.test.ts tests/registry.test.ts`.
   - Files: `src/i18n/en.ts`, `src/i18n/id.ts`, `src/games/upcoming.ts`, `tests/upcoming.test.ts`
 
-- [ ] Task 32: Home screen redesign — CP-V3-2
+- [x] Task 32: Home screen redesign — CP-V3-2
   - Acceptance: masthead (kicker, serif h1, tagline, hairline rule); `CategoryTabs` rectangular ink-outline tabs with ink-fill pressed state (replaces pill chips); `GameCard` tile (emblem well with mini tic-tac-toe board for tic-tac-toe, ink-outline category sticker, serif title, description, always-visible localized "Play →" afforded in violet on hover/focus); `GhostCard` (dashed border, muted, "Soon" sticker, not a link/button, not focusable); filter shows live + upcoming per category; responsive 360 px.
   - Verify: `pnpm check` green → commit + push.
   - Files: `src/shell/HomeScreen.tsx`, `src/shell/CategoryTabs.tsx` (replaces `CategoryChips.tsx`), `src/shell/GameCard.tsx`, `src/shell/home.css`
