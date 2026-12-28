@@ -232,12 +232,12 @@ changes land.
   - Verify: `pnpm check && pnpm build`; commit + push.
   - Files: `src/shell/GameCard.tsx`, `src/shell/home.css`
 
-- [ ] Task 43: Browser verification (dev + preview) — CP-V4-3
+- [x] Task 43: Browser verification (dev + preview) — CP-V4-3
   - Acceptance: dev: solve a 5×5, a 10×10 and a 15×15 casual puzzle; hint reveals shaded and crossed cells with correct reasons, contradiction feedback on wrong marks; check progress both outcomes; picture name revealed only on solve; solve clears save and records stats once; reload mid-game resumes cells, history, timer, mode, size; daily: solve → daily-solved view survives reload, switching to casual works, fake yesterday's `lastSolvedDay` restores today's daily; reset dialog; right-click marks without switching tool; keyboard-only play; 360 px 15×15 no horizontal scroll; AA contrast in light/dark/light-high/dark-high; zero console errors. Preview: SW precache excludes the nonogram chunk, runtime cache gains it after open, offline play + reload resume. Defects fixed with tests.
   - Verify: browser-use checks + build/preview inspection; commit + push fixes.
   - Files: defect fixes and tests
 
-- [ ] Task 44: QA against spec, fold specs and wrap up — CP-V4-4
+- [x] Task 44: QA against spec, fold specs and wrap up — CP-V4-4
   - Acceptance: every Success criterion in `spec/SPEC-nonogram.md` checked; grep confirms no React/DOM in `engine/` or `state.ts`; no hard-coded UI strings; `spec/SPEC-nonogram.md` `Status: implemented`; `spec/capability-map.md` shipped list adds `nonogram`; `tasks/todo.md` ticked; `pnpm check` green; clean tree, `main` == `origin/main`, Vercel status check `success`, live URL shows the live "Ayo Lukis!" tile and game.
   - Verify: `git status`, `git log origin/main..HEAD`, `gh api …/commits/main/status`, live browser check; report repo URL, live URL and CP-V4 results.
   - Files: `spec/SPEC-nonogram.md`, `spec/capability-map.md`, `tasks/todo.md`

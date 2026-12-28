@@ -49,8 +49,8 @@ crossword → sudoku-port
 
 Tic-tac-toe goes first because it is small and tests the shared parts early.
 
-Shipped: `platform-shell` (V1), `game-kit` and `tic-tac-toe` (V2). All other
-modules are planned.
+Shipped: `platform-shell` (V1), `game-kit` and `tic-tac-toe` (V2), `nonogram`
+(V4). All other modules are planned.
 
 ## Assumptions
 1. New repository; Ayo Sudoku stays live and unchanged until `sudoku-port`.

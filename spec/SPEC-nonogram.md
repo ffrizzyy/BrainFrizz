@@ -1,6 +1,6 @@
 # Spec: nonogram (BrainFrizz) — V1
 
-Status: approved
+Status: implemented
 
 Module id: `nonogram`, display name "Ayo Lukis!" (both languages).
 Second real game; first Logic tile. Promoted from the ghost list
