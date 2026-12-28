@@ -320,3 +320,50 @@ logic changes except the settings default theme (`light`).
 - **CP-V3-4 (tasks 35–36):** browser pass (light default, dark toggle, 4
   contrast combos AA, keyboard, 360 px, zero console errors, preview/offline),
   specs folded, tree clean, pushed, Vercel Ready + live check.
+
+---
+
+# V4 Plan — Nonogram ("Ayo Lukis!")
+
+Spec: `spec/SPEC-nonogram.md`. New module `src/games/nonogram/` (engine,
+picture catalogue, state, UI), registered in `src/games/registry.ts`;
+removes the nonogram ghost from `src/games/upcoming.ts`; live home tile
+emblem in `GameCard.tsx`; `game.nonogram.*` copy EN + ID; new
+`tests/nonogram-engine.test.ts` and `tests/nonogram-state.test.ts`; updates
+to `tests/registry.test.ts` and `tests/upcoming.test.ts`.
+
+## 1. Waves
+
+| Wave | Tasks | Notes |
+|---|---|---|
+| 1 (pure engine, TDD) | 37 engine core → 38 picture catalogue + picture names → 39 state module | CP-V4-1: `pnpm check` green → commit + push |
+| 2 (copy + UI + promotion) | 40 copy deck EN/ID → 41 Game.tsx + CSS + registry/upcoming promotion → 42 live home tile emblem | CP-V4-2: `pnpm check && pnpm build`, gzip ≤ 100 kB; commit + push |
+| 3 (verification) | 43 browser verification (dev + preview) | hints, check, daily, keyboard, 360 px, contrast, offline; fix + push |
+| 4 | 44 QA + fold specs + wrap-up | CP-V4-4: specs folded, tree clean, pushed, Vercel success, live check |
+
+## 2. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Solver bug lets a non-unique or guess-only picture into the catalogue | Unit tests for `deduceLine`, `solveLineByLine`, `countSolutions` on known puzzles; the catalogue test runs uniqueness + line-solvability over every picture inside `pnpm check` |
+| Hint leaks the solution or gives useless output | `hintFor` runs only on clues + player marks; tests include a wrong-but-consistent grid and a contradiction grid; it never reads `puzzle.solution` |
+| 15×15 board overflows 360 px or becomes unreadable | Board block `min(100%, 34rem)`, grid `auto repeat(n, 1fr)` with clue gutter, cells `aspect-ratio: 1`, clue text drops to `--text-2xs`; 360 px check in browser |
+| 225-cell keyboard grid becomes a tab trap | Roving tabindex (one tab stop) + arrow keys; mode/size/tool controls are ordinary buttons |
+| Daily determinism and midnight rollover | Picture derived from kit `dailyRng(date)` (local `dayKey`); day key fixed at puzzle start; stale daily saves ignored; tests over a date window |
+| Save size grows with history on 15×15 | Full-grid snapshots (~225 chars each) are small for localStorage; parse validates length and bounds |
+| Registry test asserts a single game id; upcoming test asserts 4 ghosts; ghost covering Logic collides with the live game | Registry entry, upcoming removal and both test updates land together in the promotion commit |
+| Entry chunk budget | All new code sits in the lazy nonogram chunk; only strings enter the entry; verify gzip ≤ 100 kB |
+
+## 3. Verification checkpoints
+- **CP-V4-1 (tasks 37–39):** engine, catalogue, state; `pnpm check` green;
+  commit + push.
+- **CP-V4-2 (tasks 40–42):** copy, UI, promotion, emblem; `pnpm check &&
+  pnpm build`, entry gzip ≤ 100 kB; commit + push.
+- **CP-V4-3 (task 43):** browser pass dev + preview (sizes to solve, hint
+  reasons, check progress, daily + stale-day, reload resume, right-click,
+  keyboard-only, 360 px 15×15, contrast in 4 combos, offline, SW cache
+  gains only the nonogram chunk, zero console errors); fixes pushed.
+- **CP-V4-4 (task 44):** QA against the spec; `SPEC-nonogram.md`
+  `Status: implemented`; `capability-map.md` shipped list adds `nonogram`;
+  tasks ticked; tree clean, `main` == `origin/main`; Vercel status check
+  `success`; live check on https://brainfrizz.vercel.app.
