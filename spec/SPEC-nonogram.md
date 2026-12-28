@@ -373,6 +373,25 @@ them).
   (public), cloned at the project root; remote `origin`,
   `https://github.com/ffrizzyy/BrainFrizz.git`, branch `main`. Work lands
   directly on `main` (solo repo; no feature branches, no pull requests).
+- GitHub About metadata (the repo's right-hand sidebar, kept in sync with
+  this spec):
+  - **Description**: "Puzzles and games that run entirely in your browser.
+    No accounts, no ads, no nonsense." (EN only — GitHub metadata is not
+    translated; under GitHub's 350-character limit.)
+  - **Website / homepage**: https://brainfrizz.vercel.app
+  - **Topics**: `puzzle-games`, `browser-games`, `game-collection`,
+    `sudoku`, `nonogram`, `tic-tac-toe`, `crossword`, `solitaire`,
+    `jigsaw-puzzle`, `react`, `typescript`, `vite`, `pwa`, `local-first`,
+    `offline-first` (lowercase; add a game's topic when its module ships; at
+    most 20).
+  - **Visibility**: Public. **Default branch**: `main`.
+  - **Features**: Issues on; Wiki off (documentation lives in `spec/` and
+    `tasks/`, not the GitHub wiki). Releases/Tags: none — Vercel deploys
+    `main` directly. No README file; the specs and task list are the docs.
+  - Applied and refreshed with
+    `gh repo edit ffrizzyy/BrainFrizz --description "…" --homepage https://brainfrizz.vercel.app --add-topic …`
+    whenever the metadata in this list changes; verified with
+    `gh repo view ffrizzyy/BrainFrizz --json description,homepageUrl,repositoryTopics,visibility`.
 - The spec lives at `spec/SPEC-nonogram.md` and is committed with the code.
   After ship its `Status:` becomes `implemented`, `spec/capability-map.md`
   adds `nonogram` to the shipped modules, and `tasks/todo.md` ticks the V4
