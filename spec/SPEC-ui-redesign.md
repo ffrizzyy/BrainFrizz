@@ -1,6 +1,6 @@
 # Spec Delta: Quiet Editorial Redesign
 
-Status: approved
+Status: implemented
 
 ## Objective
 Replace the generic pill-and-box UI (Outfit everywhere, violet controls, boxed

@@ -186,12 +186,12 @@ checkpoints: V1 after tasks 3, 8, 15, 16, 17, 18; V2 after tasks 24, 25, 26, 27,
   - Verify: `pnpm check && pnpm build`; commit + push.
   - Files: `src/games/tic-tac-toe/Game.tsx`, `src/games/tic-tac-toe/tic-tac-toe.css`
 
-- [ ] Task 35: Browser verification (dev + preview)
+- [x] Task 35: Browser verification (dev + preview)
   - Acceptance: light default on first visit; header toggle switches light↔dark and persists; settings theme radios agree; home tiles/tabs/ghost tiles (ghosts not focusable, never navigate); tic-tac-toe full flow, win highlight, hover hint, keyboard; settings/about/dialog views; AA contrast measured in light, dark, light-high, dark-high; 360 px no horizontal scroll; zero console errors; preview: SW precache excludes game chunk, offline smoke; defects fixed.
   - Verify: browser-use checks + build/preview inspection; report results.
   - Files: any fixes.
 
-- [ ] Task 36: Fold specs and wrap up — CP-V3-4
+- [x] Task 36: Fold specs and wrap up — CP-V3-4
   - Acceptance: `SPEC-ui-redesign.md` `Status: implemented`; `SPEC-platform-shell.md` tokens/typography/cards/theme-default/header sections updated; `SPEC-tic-tac-toe.md` board/status/copy sections updated; capability map unaffected; tasks ticked; `pnpm check` green; `git status` clean; local `main` equals `origin/main`; Vercel production deployment Ready and live URL shows the redesign.
   - Verify: `git status`, `git log origin/main..HEAD`, `gh api …/status`, live browser check; report repo URL, live URL, checkpoint results.
   - Files: `spec/SPEC-ui-redesign.md`, `spec/SPEC-platform-shell.md`, `spec/SPEC-tic-tac-toe.md`, `tasks/todo.md`

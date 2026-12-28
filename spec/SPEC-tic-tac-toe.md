@@ -114,35 +114,46 @@ the dictionaries and removing `demo`.
   are never reset by changing mode/difficulty or by a new game.
 
 ## UI
-Screen content, inside the shell's GameScreen frame (Back link + `h1` title
-handled by the shell):
-1. **Controls**: mode switch (Vs computer / 2 players) and, in computer mode,
-   difficulty switch (Easy / Medium / Hard). Segmented buttons with
-   `aria-pressed` inside labelled groups (`role="group"`).
-2. **Status line**: `role="status"`, polite live region updating on every
-   change. Copy covers: player's turn (`X`), two-player turns (`X` / `O`),
-   player wins, computer wins, `X` wins, `O` wins, draw.
-3. **Board**: a 3×3 CSS grid of 9 buttons inside a labelled group. Each cell
-   shows its mark (`X` or `O`) and has an accessible name ("Row 1, column 2:
+Screen content, inside the shell's GameScreen frame (tracked-caps Back link +
+serif `h1` title handled by the shell; quiet-editorial restyle in
+`spec/SPEC-ui-redesign.md`):
+1. **Controls**: tracked-caps kicker labels over rectangular ink-outline
+   segmented buttons — mode switch (Vs computer / 2 players) and, in computer
+   mode, difficulty switch (Easy / Medium / Hard). Pressed segment = ink fill +
+   paper text, hover wash; `aria-pressed` inside labelled groups
+   (`role="group"`).
+2. **Status line**: serif ~1.375rem, `role="status"`, polite live region
+   updating on every change; ink while playing, `--color-accent-text` when the
+   game is finished (win or draw). Deadpan copy covers: player's turn (`X`),
+   two-player turns (`X` / `O`), player wins, computer wins, `X` wins, `O`
+   wins, draw.
+3. **Board**: crossword hairline grid — a 3×3 CSS grid of 9 transparent
+   buttons with only internal 1px ink rules (no outer box, square cells via
+   `aspect-ratio: 1`). Marks are serif 700, `clamp(2.5rem, 14vw, 4.25rem)`; X
+   and O are both ink. Empty-cell hover: wash background + faint ink "·" hint.
+   Each cell shows its mark and has an accessible name ("Row 1, column 2:
    empty / X / O", localized). Filled cells and cells after game end use
-   `aria-disabled="true"` (not the `disabled` attribute) so keyboard focus
-   never drops after a move; activating them does nothing. Winning cells get
-   an emphasized style (surface tint + stronger border) in addition to the
-   status text naming the winner.
-4. **Info row**: timer and, in computer mode, stats for the current
-   difficulty with "Reset stats".
-5. **Actions**: Undo, Redo, New game — native buttons with proper disabled
-   states.
+   `aria-disabled="true"` (not `disabled`) so keyboard focus never drops after
+   a move; activating them does nothing. Winning cells get a
+   `--color-accent-soft` wash, mark in `--color-accent-text` and a 2px accent
+   inset rule, in addition to the status text naming the winner.
+4. **Info row**: tracked-caps micro-label with tabular numerals — timer and, in
+   computer mode, stats for the current difficulty with a "Reset stats"
+   underlined ghost text button.
+5. **Actions**: Undo/Redo as ink-outline secondary buttons with the global
+   muted-hairline disabled style; "New round" as the violet primary CTA.
+- Reset dialog: paper surface, 1px ink border, serif question, ghost cancel +
+   violet primary confirm.
 
 - No animations; existing global reduced-motion CSS handles transitions. No
   game sounds in this version.
 - All controls are native buttons in DOM order, usable by keyboard alone
   (Tab, Enter/Space); visible focus comes from the shell's `:focus-visible`
-  ring.
+  ring (inset on board cells so it stays inside the grid).
 - Colors come only from theme tokens (X and O marks, winning highlight,
   disabled states) and must pass WCAG 2.2 AA contrast in light, dark and both
   high-contrast themes. Layout works at 360 px with no horizontal scrolling:
-  board fits (`min(100%, 21rem)`, square cells, marks scale with the cell),
+  board fits (`min(100%, 22rem)`, square cells, marks scale with the cell),
   controls wrap.
 - Every UI string (title, description, labels, status, aria-labels, dialog,
   timer, stats) lives in `en.ts` / `id.ts` under `game.tic-tac-toe.*`,

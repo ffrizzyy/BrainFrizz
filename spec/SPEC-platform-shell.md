@@ -85,12 +85,19 @@ export interface GameEntry {
 ```
 
 ## Brand and design
-- New design built on the BrainFrizz logo pack: violet accent `#7660E4` →
-  `#2E1F86`; light surface `#FAFAFC`, dark surface `#121218` (off-white /
-  charcoal); light and dark themes.
-- Outfit, self-hosted as one variable woff2 (weights 400–800, OFL licence,
-  `font-display: swap`), used for headings and body; system sans fallback.
-  No external font requests.
+- Quiet editorial look built on the BrainFrizz logo pack (V3 redesign,
+  `spec/SPEC-ui-redesign.md`): monochrome paper/ink palettes — light page
+  `#FAF9F6` paper / `#141416` ink, dark page `#101013` / `#F3F1EC` — with one
+  pop of brand violet (`#7660E4` → `#5E49CC`; accent text `#4A38A8` light /
+  `#BBA9FF` dark) reserved for primary CTAs, win highlight, focus ring and the
+  tile hover cue. Hairline `--color-border` for structure, ink
+  `--color-border-strong` for interactive control boundaries; radii 2/4/8 px;
+  no shadows.
+- Serif display stack (Georgia, Times New Roman, Iowan Old Style, Palatino
+  Linotype, serif) for headings, tile titles, status lines and dialog titles;
+  Outfit, self-hosted as one variable woff2 (weights 400–800, OFL licence,
+  `font-display: swap`), for body and controls; system sans fallback. No
+  external font requests.
 - Logo variants per the pack README: `3-transparent-black` horizontal lockup on
   light backgrounds, `2-transparent-white` on dark, `4-violet` for accent
   contexts. Header uses the horizontal lockup SVG, scaling down on narrow
@@ -99,9 +106,9 @@ export interface GameEntry {
   (`5-app-icons/icon-black-192/512`, black favicon set, apple-touch-icon 180).
 - All seven logo-pack folders are extracted into `src/assets/brand/`; the used
   icons and favicons are copied into `public/`; the zip is deleted.
-- Theme tokens in `src/styles/`: light and dark palettes, a boosted
-  high-contrast variant, and tokens for spacing, type, radius, focus ring and
-  motion durations.
+- Theme tokens in `src/styles/`: light and dark paper/ink palettes, a boosted
+  high-contrast variant of each, and tokens for spacing, type, radius, focus
+  ring and motion durations.
 - Ayo Sudoku is engineering reference only (hash routing, versioned storage,
   i18n parity) — not its visual look.
 
@@ -112,22 +119,38 @@ export interface GameEntry {
 - Route changes use a short fade (~150 ms), disabled when effective reduced
   motion is on. On route change: scroll to top, move focus to the new screen's
   main heading, and update `document.title` per screen in the selected language.
-- Header: BrainFrizz horizontal lockup linking to Home, plus Settings and About
-  links. The header stays visible on every route, including game screens; the
-  game area has a "Back to catalog" link at the top. No footer. All preference
-  controls live on the Settings screen only.
+- Header: sticky paper bar with a bottom hairline. BrainFrizz horizontal lockup
+  linking to Home (black lockup on light, white on dark), a square ink-outline
+  theme toggle (sun/moon icon, localized aria-label) that writes the explicit
+  opposite theme, plus tracked-caps Settings and About links (current page in
+  ink with an underline). The header stays visible on every route, including
+  game screens; the game area has a tracked-caps "Back to the catalog" link at
+  the top. No footer. All other preference controls live on the Settings
+  screen only.
 
 ## Catalog and Home
-- Home top: compact block with `h1` "BrainFrizz" and a one-line localized
-  tagline (shell-drafted EN/ID copy, editable). The tagline appears on Home only.
-- Game card: monogram tile (first letter of the localized title on a
-  violet-tinted tile) + localized title + localized category label + short
-  description from `descriptionKey`. The whole card links to `#/game/:id`.
-- Home lists every registered game in registry order.
-- Filter chips: All + Logic, Cards, Word, Picture, Classic — all five category
-  chips always shown, single-select. Picking an empty category shows a localized
-  "no games here yet" message.
-- The filter resets to All when Home is left.
+- Home masthead: tracked-caps kicker ("The catalog"), serif `h1` "BrainFrizz",
+  muted tagline, closed by a hairline rule. The tagline appears on Home only.
+- Category tabs: rectangular ink-outline tabs (All, Logic, Cards, Word, Picture,
+  Classic) in one wrapping row, single-select, `aria-pressed` inside a labelled
+  group. Inactive = transparent with a 1px ink outline + ink text, hover wash;
+  active = ink fill + paper text. The filter resets to All when Home is left.
+- Tile grid: `repeat(auto-fill, minmax(min(100%, 15rem), 1fr))` of tiles on
+  `--color-surface` with a 1px hairline border and 2px radius. A live tile is
+  one link to `#/game/:id` containing an emblem well (~4:3 hairline frame; a
+  mini hairline tic-tac-toe board for tic-tac-toe, serif monogram fallback), an
+  ink-outline tracked-caps category sticker, serif title, muted description and
+  an always-visible tracked-caps "Play →" line that turns violet on hover/focus;
+  the tile border turns ink on hover/focus.
+- Ghost tiles for announced games live in the static list
+  `src/games/upcoming.ts` (nonogram → logic, klondike → cards, crossword →
+  word, jigsaw → picture) — not in the registry, not playable. Dashed hairline
+  border, muted line-art emblem, "Soon" sticker; rendered as a non-interactive
+  `<article>` (never a link/button, not focusable, never navigates).
+- Home shows live games in registry order then ghost tiles in upcoming order,
+  filtered by the active tab, so every category shows at least one tile; the
+  Classic tab shows only the live tic-tac-toe tile. A localized "Nothing here
+  yet" line covers the no-matches case.
 
 ## Registry
 - Adding a game = one folder `src/games/<id>/` with a default-export
@@ -161,7 +184,8 @@ export interface GameEntry {
   - Language: scan `navigator.languages` in order; the first entry starting
     with `en` or `id` wins (e.g. `['id-ID','en']` → ID, `['en-GB','id']` → EN);
     English when neither appears.
-  - Theme: system. High contrast: off. Sound: on.
+  - Theme: light (system remains selectable, and the header toggle writes
+    light/dark directly). High contrast: off. Sound: on.
   - Reduced motion: follows OS `prefers-reduced-motion: reduce`.
 - An explicit user choice is stored and wins over the derived default.
 - Effective reduced motion = stored setting on OR OS reduce. The app can turn
@@ -170,9 +194,10 @@ export interface GameEntry {
 - Sound: the shell itself only plays a short synthesized confirmation blip
   (Web Audio, no asset file) when sound is switched on; games receive the
   boolean through the settings API.
-- Reset to defaults: secondary button at the bottom of Settings; asks for
-  confirmation first. On confirm it clears the stored key and restores the
-  first-visit defaults immediately.
+- Reset to defaults: quiet underlined ghost button at the bottom of Settings;
+  asks for confirmation first (paper dialog, ink border, serif question,
+  ghost cancel + violet confirm). On confirm it clears the stored key and
+  restores the first-visit defaults immediately.
 - Storage: one versioned key `brainfrizz.settings.v1` holding a JSON object.
   Missing or invalid fields fall back to their defaults; corrupt JSON falls back
   to full defaults. If storage throws or is full, the app keeps working with
@@ -217,10 +242,11 @@ export interface GameEntry {
 ## Accessibility
 - All shell screens work by keyboard alone, with visible focus indicators, a
   skip link to main content, header/nav/main landmarks and one `h1` per screen.
-- Filter chips form a labelled group; selected state is not conveyed by color
-  alone.
+- Filter tabs form a labelled group; selected state is ink fill + paper text,
+  never color alone.
 - Settings use native form controls with visible labels.
-- Text and UI components meet WCAG 2.2 AA contrast in light and dark themes.
+- Text and UI components meet WCAG 2.2 AA contrast in light, dark and both
+  high-contrast themes.
 - High contrast mode: boosted tokens in the same palettes — near-black /
   near-white text, stronger borders, no subtle grays, thicker focus ring, brand
   violet kept in a contrast-checked shade.
@@ -237,11 +263,14 @@ export interface GameEntry {
   - Registry: unique kebab-case ids matching folder names, valid categories,
     `titleKey` and `descriptionKey` present in both dictionaries, each `load()`
     resolves to a default-export component.
-  - Settings store: first-visit defaults (language detection order cases, system
+  - Upcoming ghost list: unique kebab-case ids, no collision with the live
+    registry, known categories, every category covered by a live or upcoming
+    tile, non-empty title/description copy in both dictionaries.
+  - Settings store: first-visit defaults (language detection order cases, light
     theme, OS reduced motion), round-trip persistence, invalid per-field values
     → defaults, corrupt JSON → defaults, storage methods throwing → in-memory
-    fallback, quota/full on write → keeps working, effective reduced-motion rule,
-    reset restores derived defaults.
+    fallback, quota/full on write → keeps working, effective reduced-motion
+    rule, reset restores derived defaults.
   - i18n parity via `pnpm i18n:check`, included in `pnpm check`.
 - Manual check before release: keyboard only, 360 px wide, offline after
   `pnpm build` + `pnpm preview`, transition fade disabled under reduced motion,
