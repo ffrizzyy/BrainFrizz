@@ -11,7 +11,6 @@ import {
 describe("upcoming ghost list", () => {
   it("lists the announced games in display order with their categories", () => {
     expect(upcoming.map((entry) => [entry.id, entry.category])).toEqual([
-      ["nonogram", "logic"],
       ["klondike", "cards"],
       ["crossword", "word"],
       ["jigsaw", "picture"],

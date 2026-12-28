@@ -115,6 +115,8 @@ export function GameCard({ game }: { game: GameEntry }) {
         <span className="game-card__emblem" aria-hidden="true">
           {game.id === "tic-tac-toe" ? (
             <MiniBoard />
+          ) : game.id === "nonogram" ? (
+            <NonogramEmblem />
           ) : (
             <span className="game-card__monogram">{initialOf(title)}</span>
           )}

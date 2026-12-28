@@ -336,7 +336,7 @@ to `tests/registry.test.ts` and `tests/upcoming.test.ts`.
 
 | Wave | Tasks | Notes |
 |---|---|---|
-| 1 (pure engine, TDD) | 37 engine core → 38 picture catalogue + picture names → 39 state module | CP-V4-1: `pnpm check` green → commit + push |
+| 1 (pure engine, TDD) | 37 engine core → 38 picture catalogue + picture names → 39 state module | CP-V4-1: focused nonogram tests green (`tests/nonogram-engine.test.ts`, `tests/nonogram-state.test.ts`, `tsc --noEmit`). No commit: `tests/registry.test.ts` asserts one folder per game under `src/games`, so the `src/games/nonogram` folder cannot be on `main` before the registry entry lands in task 41 |
 | 2 (copy + UI + promotion) | 40 copy deck EN/ID → 41 Game.tsx + CSS + registry/upcoming promotion → 42 live home tile emblem | CP-V4-2: `pnpm check && pnpm build`, gzip ≤ 100 kB; commit + push |
 | 3 (verification) | 43 browser verification (dev + preview) | hints, check, daily, keyboard, 360 px, contrast, offline; fix + push |
 | 4 | 44 QA + fold specs + wrap-up | CP-V4-4: specs folded, tree clean, pushed, Vercel success, live check |
@@ -355,8 +355,10 @@ to `tests/registry.test.ts` and `tests/upcoming.test.ts`.
 | Entry chunk budget | All new code sits in the lazy nonogram chunk; only strings enter the entry; verify gzip ≤ 100 kB |
 
 ## 3. Verification checkpoints
-- **CP-V4-1 (tasks 37–39):** engine, catalogue, state; `pnpm check` green;
-  commit + push.
+- **CP-V4-1 (tasks 37–39):** engine, catalogue, state; focused nonogram
+  tests + `tsc --noEmit` green. Tasks 37–41 land in one commit at CP-V4-2
+  because the registry folder-consistency test couples the new folder to the
+  registry entry.
 - **CP-V4-2 (tasks 40–42):** copy, UI, promotion, emblem; `pnpm check &&
   pnpm build`, entry gzip ≤ 100 kB; commit + push.
 - **CP-V4-3 (task 43):** browser pass dev + preview (sizes to solve, hint

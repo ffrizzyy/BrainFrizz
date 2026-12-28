@@ -108,14 +108,20 @@ emblem, the dictionaries and removing the nonogram ghost entry.
 - Pure deduction over the **clues and the player's current marks only** — the
   hint never reads the solution. Knowledge: `filled` → filled, `marked` →
   empty, `empty` → unknown.
-- Run line propagation (rows and columns, fixed point) over that knowledge:
-  - first line that forces a value on a currently `empty` cell → reveal it:
-    set it to `filled` or `marked` accordingly, as an undoable history entry,
-    and show the reason on the feedback line naming the line and its clue
-    (e.g. "Row 4: the clue 3 1 forces this square to be shaded.");
-  - else, first line with zero consistent completions → contradiction
-    feedback naming that line ("Row 4 can't be completed the way it's
-    marked…"), nothing changes;
+- If every row and column already satisfies its clue, return `none` (nothing
+  forced yet), so a solved or clue-complete board never receives a hint.
+- Otherwise run line propagation (rows and columns, fixed point) over that
+  knowledge, tracking the first forced transition on a currently `empty`
+  cell as the reveal candidate:
+  - if any line reaches zero consistent completions during propagation →
+    contradiction feedback naming that line ("Row 4 can't be completed the
+    way it's marked…"), nothing changes — a contradiction found anywhere in
+    the propagation wins over revealing a candidate, since a move deduced on
+    top of a broken board would mislead;
+  - else, the reveal candidate → reveal it: set it to `filled` or `marked`
+    accordingly, as an undoable history entry, and show the reason on the
+    feedback line naming the line and its clue (e.g. "Row 4: the clue 3 1
+    forces this square to be shaded.");
   - else → neutral "nothing forced yet" feedback, nothing changes.
 - Order: rows top to bottom then columns left to right, iterating
   propagation passes. Hidden/disabled after solve.

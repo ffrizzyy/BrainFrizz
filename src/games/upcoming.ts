@@ -10,12 +10,6 @@ export interface UpcomingEntry {
 
 export const upcoming: readonly UpcomingEntry[] = [
   {
-    id: "nonogram",
-    category: "logic",
-    titleKey: "game.soon.nonogram.title",
-    descriptionKey: "game.soon.nonogram.description",
-  },
-  {
     id: "klondike",
     category: "cards",
     titleKey: "game.soon.klondike.title",

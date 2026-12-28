@@ -202,32 +202,32 @@ Spec: `spec/SPEC-nonogram.md`. Plan: `tasks/plan.md` § V4. Checkpoints
 CP-V4-1…4; `pnpm check` green before every commit; commit + push as major
 changes land.
 
-- [ ] Task 37: Nonogram engine core (clues, line solver, uniqueness, hint, progress)
+- [x] Task 37: Nonogram engine core (clues, line solver, uniqueness, hint, progress)
   - Acceptance: `src/games/nonogram/engine/nonogram.ts` exports types (`Size`, `CellMark`, `Grid`, `Knowledge`, `Clue`, `Picture`, `Puzzle`, `HintResult`) and pure functions `cluesFor` (rows/columns; empty line clue `[0]`), `deduceLine` (line DP, forced cells, `null` on contradiction), `solveLineByLine`, `countSolutions(clues, size, limit = 2)`, `puzzleFromPicture`, `pickPicture(size, rng, avoidId?)`, `dailyPicture(date)` (10×10 via kit `dailyRng`), `hintFor` (reveal forced filled/marked on an unknown cell with line+clue reason; contradiction; none; never reads the solution), `checkProgress` (wrong filled count, ignores marks), `isSolved` (filled set equals solution), `isLineSatisfied`; no React/DOM imports.
   - Verify: `pnpm test tests/nonogram-engine.test.ts` (line deduction cases, propagation needing row/column alternation, guessing puzzle → `null`, unique vs multiple solutions, `pickPicture` determinism + `avoidId`, `dailyPicture` determinism/day boundary, hint cases incl. wrong-but-consistent grid and contradiction, checkProgress, isSolved, isLineSatisfied).
   - Files: `src/games/nonogram/engine/nonogram.ts`, `tests/nonogram-engine.test.ts`
 
-- [ ] Task 38: Named picture catalogue and picture names (EN + ID)
+- [x] Task 38: Named picture catalogue and picture names (EN + ID)
   - Acceptance: `src/games/nonogram/engine/pictures.ts` exports `PICTURES`, `picturesForSize(size)`, `pictureById(size, id)`; ≥ 12 pictures at 5×5, ≥ 10 at 10×10, ≥ 6 at 15×15; kebab unique ids; ASCII bitmaps matching the declared size; every picture non-empty, not full, unique solution, line-solvable; names under `game.nonogram.picture.<id>` in both dictionaries, non-empty and distinct per size; catalogue tests in `tests/nonogram-engine.test.ts`.
   - Verify: `pnpm test tests/nonogram-engine.test.ts tests/i18n.test.ts`.
   - Files: `src/games/nonogram/engine/pictures.ts`, `tests/nonogram-engine.test.ts`, `src/i18n/en.ts`, `src/i18n/id.ts`
 
-- [ ] Task 39: Nonogram state module — CP-V4-1
+- [x] Task 39: Nonogram state module — CP-V4-1
   - Acceptance: pure `src/games/nonogram/state.ts`: `SAVE_KEY`, `STATS_KEY`, `newGame(mode, size, pictureId, dayKey)`, `applyCell(state, index, tool)` (fill/mark toggle/overwrite semantics), `applyHint(state)` (undoable reveal entry), `undo`, `redo`, `setMode`, `setSize`, `newPuzzle` (avoids same picture), `isSolvedState`, `recordSolve(stats, size, elapsedMs, dailyDayKey | null)` (daily also updates `medium` and sets `daily.lastSolvedDay/lastMs`), `emptyStats`, `parseStats`, `serializeStats`, `parseSavedGame`, `serializeSave`, `restoreSave(save, todayKey)` (daily save with stale day key → `null`); transitions return the solved outcome once.
   - Verify: `pnpm test tests/nonogram-state.test.ts`; then `pnpm check` green → commit + push (CP-V4-1).
   - Files: `src/games/nonogram/state.ts`, `tests/nonogram-state.test.ts`
 
-- [ ] Task 40: Nonogram copy deck EN + ID
+- [x] Task 40: Nonogram copy deck EN + ID
   - Acceptance: every `game.nonogram.*` key from the spec copy deck in `en.ts` + `id.ts` (title "Ayo Lukis!" both; picture keys already added in task 38); `game.soon.nonogram.title` and `game.soon.nonogram.description` removed from both; i18n parity and interpolation green.
   - Verify: `pnpm test tests/i18n.test.ts tests/upcoming.test.ts` (upcoming test updated in task 41; i18n alone first).
   - Files: `src/i18n/en.ts`, `src/i18n/id.ts`
 
-- [ ] Task 41: Nonogram screen, registry promotion and ghost removal — CP-V4-2
+- [x] Task 41: Nonogram screen, registry promotion and ghost removal — CP-V4-2
   - Acceptance: `src/games/nonogram/Game.tsx` (default export, React state + `browserStorage()` stores + timer + visibility + `useTranslation()` wiring): mode (Casual/Daily) + size (casual only) + tool (Fill/Cross out) segmented controls; serif status line (`role="status"`, accent when solved) with playing/solved/daily-solved copy; board grid with clue headers (row right-aligned, column bottom-aligned, satisfied clues dim), roving-tabindex cells (arrows/Home/End, Enter/Space), right-click = Cross out without switching tool, ink fill / × mark / hover glyph, locked solved board with accent fill and `aria-disabled`; feedback line (`role="status"`) for hint reasons and check results; info row (timer, size record, Reset stats ghost button); actions Undo/Redo/Hint/Check progress (disabled states) + violet "New puzzle" (casual only); daily-solved view derived from records + today's picture; save on change + `pagehide` flush, clear on solve, stats recorded once; `ConfirmDialog` reset; tokens-only CSS fitting 360 px for 15×15; `nonogram.css`. `src/games/registry.ts` adds nonogram (logic, after tic-tac-toe, lazy import); `src/games/upcoming.ts` drops nonogram; `tests/registry.test.ts` ids `["tic-tac-toe", "nonogram"]` + nonogram logic / "Ayo Lukis!" both; `tests/upcoming.test.ts` 3 ghosts (klondike, crossword, jigsaw).
   - Verify: `pnpm check && pnpm build`; entry gzip ≤ 100 kB; commit + push.
   - Files: `src/games/nonogram/Game.tsx`, `src/games/nonogram/nonogram.css`, `src/games/registry.ts`, `src/games/upcoming.ts`, `tests/registry.test.ts`, `tests/upcoming.test.ts`
 
-- [ ] Task 42: Live nonogram tile emblem on Home
+- [x] Task 42: Live nonogram tile emblem on Home
   - Acceptance: live nonogram tile renders the existing nonogram line-art emblem drawn in ink (not muted/monogram); ghost tiles keep muted emblems for klondike/crossword/jigsaw; home CSS additions only.
   - Verify: `pnpm check && pnpm build`; commit + push.
   - Files: `src/shell/GameCard.tsx`, `src/shell/home.css`
