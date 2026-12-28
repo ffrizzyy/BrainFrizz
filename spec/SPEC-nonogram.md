@@ -430,11 +430,11 @@ them).
   https://brainfrizz.vercel.app
   and confirm Home shows the live "Ayo Lukis!" tile (ghost list now klondike,
   crossword, jigsaw), the game opens and plays, a reload resumes, and the
-  console is clean. Returning visitors may still get the previous build from
-  the old service worker on first load (V1 update model: a new SW activates on
-  the next visit), so a stale live view is cleared by unregistering the
-  service worker, deleting caches and reloading with cache ignored — it is
-  not a defect.
+  console is clean. Returning visitors still on an older service worker may
+  briefly see the previous build before the SW swaps itself and reloads the
+  page once (see the shell spec's update model); a stale view is cleared by
+  unregistering the service worker, deleting caches and reloading with cache
+  ignored — it is not a defect.
 - Wrap-up: working tree clean, local `main` equals `origin/main`
   (`git status`, `git log origin/main..HEAD` empty), Vercel status check
   `success`, live check passed; report the repo URL

@@ -227,7 +227,10 @@ export interface GameEntry {
 - Service worker: precaches the app shell (index.html, CSS, shell JS, icons,
   manifest, fonts) on install; runtime-caches each game's chunk and assets the
   first time it is opened. Navigation requests fall back to the cached shell.
-  A new version activates on the next visit (no update prompt).
+  A new version installs in the background and takes over immediately
+  (`skipWaiting` + `clients.claim`); the open page reloads once when that
+  happens, so returning visitors get the new build on their first visit after
+  a deploy (no update prompt).
 - SW registration happens in production builds only (`pnpm preview` and the
   deployed site), never in `pnpm dev`.
 - The precache list is generated at build time by a small custom Vite step —
@@ -296,8 +299,8 @@ export interface GameEntry {
   in V2: `tic-tac-toe` ("Ayo Tic-Tac-Toe!", `spec/SPEC-tic-tac-toe.md`)
   replaced `demo`.
 - Accounts, leaderboards, online multiplayer.
-- PWA update prompt and in-app install button (SW updates on next visit;
-  browser install UI is enough for V1).
+- PWA update prompt and in-app install button (SW takes over automatically and
+  reloads the page once; browser install UI is enough for V1).
 - Offline status banner.
 - Custom domain (Vercel host agreed; relative paths keep it portable — decide
   before public release).
