@@ -73,20 +73,20 @@ describe("first-visit defaults", () => {
 
     expect(store.get()).toEqual({
       language: "id",
-      theme: "system",
+      theme: "light",
       highContrast: false,
       reducedMotion: true,
       sound: true,
     });
-    expect(store.getEffective()).toEqual({ theme: "dark", reducedMotion: true });
+    expect(store.getEffective()).toEqual({ theme: "light", reducedMotion: true });
   });
 
-  it("uses English, system theme, light surface and sound on by default", () => {
+  it("uses English, light theme and sound on by default", () => {
     const store = createSettingsStore({ storage: memoryStorage(), env: baseEnv });
 
     expect(store.get()).toEqual({
       language: "en",
-      theme: "system",
+      theme: "light",
       highContrast: false,
       reducedMotion: false,
       sound: true,
@@ -157,7 +157,7 @@ describe("invalid stored data", () => {
 
     expect(store.get()).toEqual({
       language: "id",
-      theme: "system",
+      theme: "light",
       highContrast: false,
       reducedMotion: true,
       sound: true,
@@ -172,7 +172,7 @@ describe("invalid stored data", () => {
       });
       expect(store.get()).toEqual({
         language: "en",
-        theme: "system",
+        theme: "light",
         highContrast: false,
         reducedMotion: false,
         sound: true,
@@ -196,7 +196,7 @@ describe("invalid stored data", () => {
 
     expect(store.get()).toEqual({
       language: "en",
-      theme: "system",
+      theme: "light",
       highContrast: false,
       reducedMotion: false,
       sound: true,
@@ -231,7 +231,7 @@ describe("storage failures", () => {
     expect(() => store.reset()).not.toThrow();
     expect(store.get()).toEqual({
       language: "en",
-      theme: "system",
+      theme: "light",
       highContrast: false,
       reducedMotion: false,
       sound: true,
@@ -254,6 +254,9 @@ describe("effective settings", () => {
   it("resolves the system theme from the dark preference", () => {
     const env: SettingsEnv = { ...baseEnv, prefersDark: true };
     const store = createSettingsStore({ storage: memoryStorage(), env });
+    expect(store.getEffective().theme).toBe("light");
+
+    store.update({ theme: "system" });
     expect(store.getEffective().theme).toBe("dark");
 
     store.update({ theme: "light" });
@@ -329,12 +332,12 @@ describe("reset", () => {
     expect(storage.data.has(SETTINGS_KEY)).toBe(false);
     expect(store.get()).toEqual({
       language: "id",
-      theme: "system",
+      theme: "light",
       highContrast: false,
       reducedMotion: true,
       sound: true,
     });
-    expect(store.getEffective()).toEqual({ theme: "dark", reducedMotion: true });
+    expect(store.getEffective()).toEqual({ theme: "light", reducedMotion: true });
   });
 });
 
@@ -363,7 +366,7 @@ describe("subscriptions and snapshots", () => {
     store.subscribe(listener);
     const before = store.getSnapshot();
 
-    store.update({ theme: "system" });
+    store.update({ theme: "light" });
 
     expect(listener).not.toHaveBeenCalled();
     expect(store.getSnapshot()).toBe(before);
@@ -374,12 +377,16 @@ describe("subscriptions and snapshots", () => {
     const listener = vi.fn();
     store.subscribe(listener);
 
-    store.setEnv({ prefersDark: true });
+    store.update({ theme: "system" });
     expect(listener).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot().effective.theme).toBe("light");
+
+    store.setEnv({ prefersDark: true });
+    expect(listener).toHaveBeenCalledTimes(2);
     expect(store.getSnapshot().effective.theme).toBe("dark");
 
     store.setEnv({ prefersReducedMotion: true });
-    expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenCalledTimes(3);
     expect(store.getSnapshot().effective.reducedMotion).toBe(true);
   });
 });

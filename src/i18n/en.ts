@@ -8,6 +8,8 @@ export const en = {
   "shell.nav.label": "Main",
   "shell.nav.settings": "Settings",
   "shell.nav.about": "About",
+  "shell.theme.toDark": "Switch to dark theme",
+  "shell.theme.toLight": "Switch to light theme",
   "shell.tagline": "Logic puzzles, card games and more — right in your browser.",
   "shell.category.all": "All",
   "shell.category.logic": "Logic",

@@ -10,6 +10,8 @@ export const id: Readonly<Record<Key, string>> = {
   "shell.nav.label": "Utama",
   "shell.nav.settings": "Pengaturan",
   "shell.nav.about": "Tentang",
+  "shell.theme.toDark": "Ganti ke tema gelap",
+  "shell.theme.toLight": "Ganti ke tema terang",
   "shell.tagline":
     "Teka-teki logika, permainan kartu, dan lainnya — langsung di browser Anda.",
   "shell.category.all": "Semua",

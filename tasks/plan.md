@@ -280,3 +280,43 @@ kit and game code land only in the lazy tic-tac-toe chunk.
 As in `spec/SPEC-tic-tac-toe.md`: larger boards/variants, online play, game
 sounds, AI thinking delay, persisting mode/difficulty after a finished game,
 daily-challenge UI, storage migrations.
+
+---
+
+# V3 Plan — Quiet Editorial Redesign
+
+Spec: `spec/SPEC-ui-redesign.md` (delta). Touches tokens, base CSS, header,
+home, game shell, tic-tac-toe, settings, about, and copy. No engine/state/kit
+logic changes except the settings default theme (`light`).
+
+## 1. Waves
+
+| Wave | Tasks | Notes |
+|---|---|---|
+| 1 | 29 tokens + base CSS → 30 light default + header theme toggle | CP-V3-1: `pnpm check` green → commit + push |
+| 2 | 31 copy deck EN/ID + upcoming ghost list + test → 32 home redesign | CP-V3-2: `pnpm check` green → commit + push |
+| 3 | 33 game shell + dialog + settings + about CSS → 34 tic-tac-toe restyle | CP-V3-3: `pnpm check && pnpm build`, gzip check; commit + push |
+| 4 | 35 browser verification (dev + preview) | contrast, keyboard, 360 px, themes, offline; fix + push |
+| 5 | 36 fold specs + wrap-up | CP-V3-4: specs folded, tree clean, pushed, live check |
+
+## 2. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Hairline borders fail 3:1 non-text contrast for controls | Interactive outlines (tabs, segments, secondary buttons, live-tile hover) use `--color-border-strong` (ink); hairlines only for structure |
+| Serif system stack differences across OSes | Georgia is on Windows/macOS; Times New Roman and generic `serif` fall back; no metrics-dependent layout |
+| Settings default change breaks V1 tests | Update `tests/settings.test.ts` expectations for `theme: "light"` and system-theme resolution tests |
+| Ghost tiles read as clickable | Not links/buttons, not focusable, dashed border, muted, "Soon" sticker |
+| Copy edits drift between EN and ID | i18n parity test + interpolation test run in `pnpm check` |
+| Entry budget grows | Only strings + tiny components added; removed demo leftovers already gone; verify gzip ≤ 100 kB |
+
+## 3. Verification checkpoints
+- **CP-V3-1 (tasks 29–30):** new tokens/base styles, light default, header
+  toggle; `pnpm check` green; commit + push.
+- **CP-V3-2 (tasks 31–32):** copy deck + ghost tiles on home; `pnpm check`
+  green; commit + push.
+- **CP-V3-3 (tasks 33–34):** game shell, dialog, settings, about, tic-tac-toe
+  restyled; build gzip ≤ 100 kB; commit + push.
+- **CP-V3-4 (tasks 35–36):** browser pass (light default, dark toggle, 4
+  contrast combos AA, keyboard, 360 px, zero console errors, preview/offline),
+  specs folded, tree clean, pushed, Vercel Ready + live check.

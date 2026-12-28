@@ -153,3 +153,45 @@ checkpoints: V1 after tasks 3, 8, 15, 16, 17, 18; V2 after tasks 24, 25, 26, 27,
   - Acceptance: specs folded (`Status: implemented` on both V2 specs; shell spec deferred list updated; capability map notes shipped modules); `pnpm check` green; `git status` clean; local `main` equals `origin/main`; Vercel production deployment for the latest push is Ready and the live URL serves the game.
   - Verify: `git status`, `git log origin/main..HEAD` empty, `curl`/`vercel ls`, live browser check; report repo URL, live URL and CP-V2 results.
   - Files: `spec/SPEC-game-kit.md`, `spec/SPEC-tic-tac-toe.md`, `spec/SPEC-platform-shell.md`, `spec/capability-map.md`, `tasks/todo.md`
+
+## V3 — quiet editorial redesign
+
+- [x] Task 29: Editorial tokens and base styles
+  - Acceptance: `src/styles/tokens.css` carries the paper/ink monochrome palettes (light/dark + both high-contrast variants), `--font-display` serif stack, `--text-2xs`, 2/4/8 px radii, no shadow tokens; `src/styles/base.css` sets serif `h1/h2` + `.screen-title`, `.kicker` micro-label utility, ink-outline secondary buttons, violet primary, underlined ghost button, global `.btn:disabled`, border-based skip-link; `index.html` theme-color `#FAF9F6`.
+  - Verify: `pnpm check`; grep shows no `--shadow-card`, `--radius-pill` references left.
+  - Files: `src/styles/tokens.css`, `src/styles/base.css`, `index.html`
+
+- [x] Task 30: Light default theme and header theme toggle — CP-V3-1
+  - Acceptance: `defaultSettings` returns `theme: "light"`; `tests/settings.test.ts` updated (default light, system-theme resolution, reset, no-op, env notifications); Header renders a square hairline toggle button with sun/moon icon and localized `aria-label` (`shell.theme.toDark`/`shell.theme.toLight`) writing the explicit opposite theme; header restyled (paper bar, hairline rule, tracked-caps nav, ink+underline current page, smaller logo).
+  - Verify: `pnpm check` green → commit + push.
+  - Files: `src/shell/settings/store.ts`, `tests/settings.test.ts`, `src/shell/Header.tsx`, `src/shell/shell.css`, `src/i18n/en.ts`, `src/i18n/id.ts`
+
+- [ ] Task 31: Deadpan copy deck EN/ID and upcoming ghost list
+  - Acceptance: all copy-deck strings from `spec/SPEC-ui-redesign.md` in `en.ts` + `id.ts` (incl. new keys `shell.home.kicker`, `shell.comingSoon`, `shell.play`, `shell.theme.toDark`, `shell.theme.toLight`, `game.soon.*`); `src/games/upcoming.ts` lists nonogram/logic, klondike/cards, crossword/word, jigsaw/picture with typed `TranslationKey`s; new `tests/upcoming.test.ts` (unique kebab ids, no registry collision, valid categories, every category covered by live or upcoming, copy present in both dictionaries).
+  - Verify: `pnpm test tests/i18n.test.ts tests/upcoming.test.ts tests/registry.test.ts`.
+  - Files: `src/i18n/en.ts`, `src/i18n/id.ts`, `src/games/upcoming.ts`, `tests/upcoming.test.ts`
+
+- [ ] Task 32: Home screen redesign — CP-V3-2
+  - Acceptance: masthead (kicker, serif h1, tagline, hairline rule); `CategoryTabs` rectangular ink-outline tabs with ink-fill pressed state (replaces pill chips); `GameCard` tile (emblem well with mini tic-tac-toe board for tic-tac-toe, ink-outline category sticker, serif title, description, always-visible localized "Play →" afforded in violet on hover/focus); `GhostCard` (dashed border, muted, "Soon" sticker, not a link/button, not focusable); filter shows live + upcoming per category; responsive 360 px.
+  - Verify: `pnpm check` green → commit + push.
+  - Files: `src/shell/HomeScreen.tsx`, `src/shell/CategoryTabs.tsx` (replaces `CategoryChips.tsx`), `src/shell/GameCard.tsx`, `src/shell/home.css`
+
+- [ ] Task 33: Game shell, dialog, settings and about restyle
+  - Acceptance: back link tracked caps ink; error panel ink border, serif title, violet retry; spinner ink/violet; confirm dialog paper + ink hairline, serif title, no shadow, dark backdrop; settings groups as hairline-ruled sections with serif legends; about lead serif, version kicker, credits as ruled list (no cards).
+  - Verify: `pnpm check`.
+  - Files: `src/shell/game-screen.css`, `src/shell/settings.css`, `src/shell/about.css`
+
+- [ ] Task 34: Tic-tac-toe editorial restyle — CP-V3-3
+  - Acceptance: crossword hairline board (internal ink rules only, no outer box, serif X/O glyphs, hover wash + dot hint on empty cells, `aria-disabled` kept, winning cells accent-soft + 2 px accent ring + accent marks); rectangular ink-outline segmented controls (pressed = ink fill); serif status line with accent modifier when finished; tracked-caps info line; ghost reset-stats button; violet "New round" primary; Undo/Redo outline buttons with global disabled style; `pnpm build` entry gzip ≤ 100 kB.
+  - Verify: `pnpm check && pnpm build`; commit + push.
+  - Files: `src/games/tic-tac-toe/Game.tsx`, `src/games/tic-tac-toe/tic-tac-toe.css`
+
+- [ ] Task 35: Browser verification (dev + preview)
+  - Acceptance: light default on first visit; header toggle switches light↔dark and persists; settings theme radios agree; home tiles/tabs/ghost tiles (ghosts not focusable, never navigate); tic-tac-toe full flow, win highlight, hover hint, keyboard; settings/about/dialog views; AA contrast measured in light, dark, light-high, dark-high; 360 px no horizontal scroll; zero console errors; preview: SW precache excludes game chunk, offline smoke; defects fixed.
+  - Verify: browser-use checks + build/preview inspection; report results.
+  - Files: any fixes.
+
+- [ ] Task 36: Fold specs and wrap up — CP-V3-4
+  - Acceptance: `SPEC-ui-redesign.md` `Status: implemented`; `SPEC-platform-shell.md` tokens/typography/cards/theme-default/header sections updated; `SPEC-tic-tac-toe.md` board/status/copy sections updated; capability map unaffected; tasks ticked; `pnpm check` green; `git status` clean; local `main` equals `origin/main`; Vercel production deployment Ready and live URL shows the redesign.
+  - Verify: `git status`, `git log origin/main..HEAD`, `gh api …/status`, live browser check; report repo URL, live URL, checkpoint results.
+  - Files: `spec/SPEC-ui-redesign.md`, `spec/SPEC-platform-shell.md`, `spec/SPEC-tic-tac-toe.md`, `tasks/todo.md`

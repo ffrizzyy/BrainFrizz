@@ -71,7 +71,7 @@ export function detectLanguage(languages: readonly string[]): Language {
 export function defaultSettings(env: SettingsEnv): Settings {
   return {
     language: detectLanguage(env.languages),
-    theme: "system",
+    theme: "light",
     highContrast: false,
     reducedMotion: env.prefersReducedMotion,
     sound: true,
